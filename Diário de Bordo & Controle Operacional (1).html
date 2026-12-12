@@ -51,9 +51,10 @@ body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px;
 .bars-card { display: grid; gap: 16px; }
 .bar-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
 .bar-header span:last-child { color: var(--muted); font-weight: 600; }
-.bar-track { height: 8px; background: #0B0E14; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+.bar-track { height: 10px; background: #0B0E14; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); position: relative; }
 .bar-fill { height: 100%; border-radius: 999px; }
-.bar-foot { font-size: 11px; color: var(--muted); margin-top: 6px; text-align: right; font-weight: 600; }
+.alert-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); z-index: 2; opacity: 0.8; }
+.bar-foot { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; font-weight: 600; }
 
 /* Donut */
 .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -86,6 +87,7 @@ details[open] summary::after { transform: rotate(180deg); }
 .ext-val { font-size: 12px; font-weight: 800; }
 .ext-val.red { color: var(--red); }
 .ext-val.green { color: var(--green); }
+.ext-val.orange { color: var(--orange); }
 
 /* Cartões de Crédito */
 .card-item { margin-bottom: 12px; }
@@ -113,7 +115,6 @@ details[open] summary::after { transform: rotate(180deg); }
       <div class="subtitle" id="date-header">Carregando...</div>
     </div>
     <div class="header-actions">
-      <!-- INPUT ESCONDIDO PARA O ARQUIVO -->
       <input type="file" id="fileInput" accept=".json" style="display: none;" />
       <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON">⬆️</button>
       <button class="icon-btn" onclick="exportJson()" title="Exportar JSON">⬇️</button>
@@ -129,21 +130,21 @@ details[open] summary::after { transform: rotate(180deg); }
   <div id="tab-pf" class="tab-content active">
     
     <div class="hero">
-      <div class="hero-lbl">Capital PF (C6 + Nubank + Inter + Dinheiro)</div>
+      <div class="hero-lbl">Capital em Conta (Pessoa Física)</div>
       <div class="hero-val" id="pf-saldo">R$ 0,00</div>
-      <div class="hero-pred" id="pf-projecao">Projeção: R$ 0,00</div>
+      <div class="hero-pred" id="pf-projecao">Projeção c/ futuras: R$ 0,00</div>
       <div style="display:flex; justify-content:space-around; margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="ext-icon bg-green">↓</div>
           <div style="display:flex; flex-direction:column;">
-            <span style="font-size:11px; color:var(--muted);">A Receber</span>
+            <span style="font-size:11px; color:var(--muted);">A Receber (Empréstimos)</span>
             <span style="font-size:14px; font-weight:800; color:var(--green);" id="pf-receber">R$ 0</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="ext-icon bg-red">↑</div>
           <div style="display:flex; flex-direction:column;">
-            <span style="font-size:11px; color:var(--muted);">A Pagar</span>
+            <span style="font-size:11px; color:var(--muted);">A Pagar (Agenda)</span>
             <span style="font-size:14px; font-weight:800; color:var(--red);" id="pf-pagar">R$ 0</span>
           </div>
         </div>
@@ -151,15 +152,30 @@ details[open] summary::after { transform: rotate(180deg); }
     </div>
 
     <div class="card bars-card">
+      <!-- Teto Pró-labore com Alerta Flutuante -->
       <div>
-        <div class="bar-header"><span>Gastos Evitáveis (Mês)</span><span id="pf-evit-txt">R$ 0 / 300</span></div>
-        <div class="bar-track"><div class="bar-fill bg-orange" id="pf-evit-bar" style="width: 0%"></div></div>
-        <div class="bar-foot" id="pf-evit-foot">R$ 300 restantes</div>
+        <div class="bar-header">
+          <span>Teto Pró-labore (R$ 3.000)</span>
+          <span id="pf-prolabore-alerta-txt" style="color: var(--red);">Alerta em R$ 0</span>
+        </div>
+        <div class="bar-track">
+          <div class="alert-line" id="pf-alerta-line" style="left: 0%"></div>
+          <div class="bar-fill bg-green" id="pf-prolabore-bar" style="width: 0%"></div>
+        </div>
+        <div class="bar-foot">
+          <span>Gasto: <strong id="pf-prolabore-gasto">R$ 0</strong></span>
+          <span>Falta: <strong id="pf-prolabore-falta">R$ 3.000</strong></span>
+        </div>
       </div>
+
+      <!-- Evitáveis -->
       <div>
-        <div class="bar-header"><span>Pró-labore Utilizado</span><span id="pf-prolabore-txt">R$ 0 / 3.000</span></div>
-        <div class="bar-track"><div class="bar-fill bg-green" id="pf-prolabore-bar" style="width: 0%"></div></div>
-        <div class="bar-foot" id="pf-prolabore-foot">R$ 3.000 disponíveis na PJ</div>
+        <div class="bar-header"><span>Gastos Evitáveis (Mês)</span><span>Teto: R$ 300</span></div>
+        <div class="bar-track"><div class="bar-fill bg-orange" id="pf-evit-bar" style="width: 0%"></div></div>
+        <div class="bar-foot">
+          <span>Gasto: <strong id="pf-evit-gasto">R$ 0</strong></span>
+          <span>Falta: <strong id="pf-evit-falta">R$ 300</strong></span>
+        </div>
       </div>
     </div>
 
@@ -181,12 +197,16 @@ details[open] summary::after { transform: rotate(180deg); }
     <div class="card">
       <h2 class="sec-title">Extratos</h2>
       <details>
-        <summary>Movimentação PF (C6, Nubank, Inter, Cash)</summary>
+        <summary>Movimentação Efetivada (Saídas/Entradas)</summary>
         <div class="details-content" id="extrato-pf"></div>
       </details>
       <details>
-        <summary>Contas a Pagar (Pendentes)</summary>
+        <summary>Próximas Contas (Agenda Futura)</summary>
         <div class="details-content" id="extrato-pendentes"></div>
+      </details>
+      <details>
+        <summary>Empréstimos a Receber</summary>
+        <div class="details-content" id="extrato-inv"></div>
       </details>
     </div>
 
@@ -213,14 +233,14 @@ details[open] summary::after { transform: rotate(180deg); }
     </div>
 
     <div class="card">
-      <h2 class="sec-title">Saídas e Operação PJ</h2>
+      <h2 class="sec-title">Movimentação PJ</h2>
       <details>
-        <summary>Extrato do Caixa (Mês)</summary>
+        <summary>Extrato de Saídas (Efetivadas)</summary>
         <div class="details-content" id="extrato-pj"></div>
       </details>
       <details>
-        <summary>A Receber (Investimentos)</summary>
-        <div class="details-content" id="extrato-inv"></div>
+        <summary>Próximas Contas PJ (Agenda)</summary>
+        <div class="details-content" id="extrato-pj-pendentes"></div>
       </details>
     </div>
 
@@ -232,10 +252,8 @@ details[open] summary::after { transform: rotate(180deg); }
   const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   let appData = JSON.parse(localStorage.getItem("diario_bordo_data")) || null;
 
-  // Formata a data no topo
   document.getElementById('date-header').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 
-  // Abrir aba
   function switchTab(tab) {
     const container = document.getElementById('segmented');
     const buttons = container.querySelectorAll('button');
@@ -250,7 +268,6 @@ details[open] summary::after { transform: rotate(180deg); }
     }
   }
 
-  // Processa o arquivo JSON
   document.getElementById('fileInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -279,14 +296,14 @@ details[open] summary::after { transform: rotate(180deg); }
     URL.revokeObjectURL(url);
   }
 
-  // MÁGICA: Lê o JSON e joga na tela
   function atualizarInterface() {
     if (!appData) return;
 
     const txs = appData.txs || [];
     const pjAcc = ["caixa"];
     const pfAcc = ["c6", "nubank", "inter", "cash"];
-    const currentMonth = new Date().toISOString().slice(0, 7); // Ex: "2026-12"
+    
+    const currentMonth = new Date().toISOString().slice(0, 7);
 
     let saldoPF = 0;
     let saldoPJ = 0;
@@ -296,10 +313,9 @@ details[open] summary::after { transform: rotate(180deg); }
     let cartoesTotal = 0;
     
     let listPF = [];
-    let listPendentes = [];
+    let listPendentesPF = [];
     let listPJ = [];
-    let listFixas = [];
-    let listEvitaveis = [];
+    let listPJ_pendentes = [];
     let listInvestimento = [];
 
     // 1. Processar Transações
@@ -309,43 +325,49 @@ details[open] summary::after { transform: rotate(180deg); }
       const isPF = pfAcc.includes(t.accountId);
       const inMonth = t.date.startsWith(currentMonth);
 
-      // Calcula Saldo
-      if (isPJ) {
-        if (t.type === "income") saldoPJ += amt;
-        else saldoPJ -= amt;
-        if (inMonth) listPJ.push(t);
-      }
-      if (isPF) {
-        if (t.type === "income") saldoPF += amt;
-        else saldoPF -= amt;
-        if (inMonth) listPF.push(t);
-      }
-
-      // Filtros do Mês para KPIs
-      if (inMonth && isPF && t.type === "expense") {
-        if (t.cat === "Gasto") {
-          gastosEvitaveis += amt;
-          listEvitaveis.push(t);
-        } else if (t.cat === "Investimento") {
-          listInvestimento.push(t);
-        } else if (t.cat === "Assinaturas" || t.cat === "Outros") {
-          if (t.status === "pending") fixasPendentes += amt;
-          listFixas.push(t);
+      // Saldos Reais (Apenas status "paid")
+      if (t.status === "paid") {
+        if (isPJ) {
+          if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt;
+        }
+        if (isPF) {
+          if (t.type === "income") saldoPF += amt; else saldoPF -= amt;
         }
       }
 
-      if (inMonth && isPJ && t.type === "expense" && t.cat === "Transferência") {
-        prolaboreUsado += amt;
+      // Filtros do Mês para KPIs e Listas
+      if (inMonth) {
+        if (isPF) {
+          if (t.status === "pending") {
+            if (t.cat === "Assinaturas" || t.cat === "Outros") fixasPendentes += amt;
+            listPendentesPF.push(t);
+          } else {
+            listPF.push(t);
+            if (t.type === "expense") {
+              if (t.cat === "Gasto") gastosEvitaveis += amt;
+              else if (t.cat === "Investimento") listInvestimento.push(t);
+            }
+          }
+        }
+
+        if (isPJ) {
+          if (t.status === "pending") {
+            listPJ_pendentes.push(t);
+          } else {
+            if (t.type === "expense") {
+              listPJ.push(t);
+              if (t.cat === "Transferência") prolaboreUsado += amt;
+            }
+          }
+        }
       }
     });
 
     // 2. Cartões
     const cartoes = appData.cards || [];
-    cartoes.forEach(c => {
-      if (c.bill > 0) cartoesTotal += Number(c.bill);
-    });
+    cartoes.forEach(c => { if (c.bill > 0) cartoesTotal += Number(c.bill); });
 
-    // 3. Investimentos (A Receber)
+    // 3. Empréstimos Pessoais (inv do JSON movido para PF)
     const inv = appData.inv || [];
     let aReceber = 0;
     inv.forEach(i => { if (i.status === "a receber") aReceber += Number(i.aReceber); });
@@ -355,29 +377,36 @@ details[open] summary::after { transform: rotate(180deg); }
     
     const projecao = saldoPF + aReceber - fixasPendentes - cartoesTotal;
     const projEl = document.getElementById('pf-projecao');
-    projEl.textContent = `Projeção: ${fmt(projecao)}`;
+    projEl.textContent = `Projeção c/ futuras: ${fmt(projecao)}`;
     projEl.className = `hero-pred ${projecao >= 0 ? 'green' : 'red'}`;
 
     document.getElementById('pf-receber').textContent = fmt(aReceber);
     document.getElementById('pf-pagar').textContent = fmt(fixasPendentes + cartoesTotal);
 
-    // Barras PF
-    const pEvit = Math.min(100, (gastosEvitaveis / 300) * 100);
-    document.getElementById('pf-evit-txt').textContent = `${fmt(gastosEvitaveis)} / 300`;
-    document.getElementById('pf-evit-bar').style.width = `${pEvit}%`;
-    document.getElementById('pf-evit-foot').textContent = gastosEvitaveis > 300 ? `${fmt(gastosEvitaveis - 300)} acima do teto` : `${fmt(300 - gastosEvitaveis)} restantes`;
+    // Barras PF (Pró-labore com Linha de Alerta Flutuante)
+    const tetoProlabore = 3000;
+    const alertaProlabore = appData.teto && appData.teto.alertLimit ? appData.teto.alertLimit : 1700;
+    
+    // Calcula a porcentagem da linha vermelha (Ex: 1700 / 3000 = 56.6%)
+    const pctAlerta = (alertaProlabore / tetoProlabore) * 100;
+    document.getElementById('pf-alerta-line').style.left = `${pctAlerta}%`;
+    document.getElementById('pf-prolabore-alerta-txt').textContent = `Alerta em ${fmt(alertaProlabore)}`;
 
-    const pPro = Math.min(100, (prolaboreUsado / 3000) * 100);
-    document.getElementById('pf-prolabore-txt').textContent = `${fmt(prolaboreUsado)} / 3.000`;
+    const pPro = Math.min(100, (prolaboreUsado / tetoProlabore) * 100);
     document.getElementById('pf-prolabore-bar').style.width = `${pPro}%`;
-    document.getElementById('pf-prolabore-foot').textContent = `${fmt(3000 - prolaboreUsado)} disponíveis na PJ`;
+    document.getElementById('pf-prolabore-gasto').textContent = fmt(prolaboreUsado);
+    document.getElementById('pf-prolabore-falta').textContent = fmt(Math.max(0, tetoProlabore - prolaboreUsado));
+
+    const pEvit = Math.min(100, (gastosEvitaveis / 300) * 100);
+    document.getElementById('pf-evit-bar').style.width = `${pEvit}%`;
+    document.getElementById('pf-evit-gasto').textContent = fmt(gastosEvitaveis);
+    document.getElementById('pf-evit-falta').textContent = fmt(Math.max(0, 300 - gastosEvitaveis));
 
     // Donut PF (Fixas, Investimento, Evitáveis)
     const totalPie = fixasPendentes + gastosEvitaveis + listInvestimento.reduce((a,b)=>a+b.amount,0);
     if (totalPie > 0) {
       const pF = (fixasPendentes / totalPie) * 100;
       const pE = (gastosEvitaveis / totalPie) * 100;
-      const pI = 100 - pF - pE;
       
       document.getElementById('pf-donut').style.background = `conic-gradient(
         var(--purple) 0% ${pF}%, 
@@ -385,9 +414,9 @@ details[open] summary::after { transform: rotate(180deg); }
         var(--orange) ${pF+pE}% 100%
       )`;
       document.getElementById('pf-legend').innerHTML = `
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas (Pendentes)</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
         <div class="leg-item"><span class="leg-name"><span class="dot bg-red"></span>Evitáveis</span><span class="leg-val">${fmt(gastosEvitaveis)}</span></div>
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento</span><span class="leg-val">${fmt(listInvestimento.reduce((a,b)=>a+b.amount,0))}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento (Saiu do bolso)</span><span class="leg-val">${fmt(listInvestimento.reduce((a,b)=>a+b.amount,0))}</span></div>
       `;
     }
 
@@ -408,7 +437,7 @@ details[open] summary::after { transform: rotate(180deg); }
     }
 
     // Listas PF
-    document.getElementById('extrato-pf').innerHTML = listPF.slice(0, 15).map(t => `
+    document.getElementById('extrato-pf').innerHTML = listPF.slice(0, 20).map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon ${t.type === 'income' ? 'bg-green' : 'bg-red'}">${t.type === 'income' ? '↓' : '↑'}</div>
@@ -419,9 +448,9 @@ details[open] summary::after { transform: rotate(180deg); }
         </div>
         <span class="ext-val ${t.type === 'income' ? 'green' : 'red'}">${t.type === 'income' ? '+' : '−'} ${fmt(t.amount)}</span>
       </div>
-    `).join('') || '<p class="ext-desc">Nenhum lançamento.</p>';
+    `).join('') || '<p class="ext-desc">Nenhum lançamento efetivado.</p>';
 
-    document.getElementById('extrato-pendentes').innerHTML = listFixas.filter(t => t.status === 'pending').map(t => `
+    document.getElementById('extrato-pendentes').innerHTML = listPendentesPF.map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon bg-purple">⏳</div>
@@ -430,9 +459,23 @@ details[open] summary::after { transform: rotate(180deg); }
             <span class="ext-desc">Vence: ${t.dueDate || t.date}</span>
           </div>
         </div>
-        <span class="ext-val red">− ${fmt(t.amount)}</span>
+        <span class="ext-val orange">− ${fmt(t.amount)}</span>
       </div>
-    `).join('') || '<p class="ext-desc">Nenhuma conta pendente.</p>';
+    `).join('') || '<p class="ext-desc">Nenhuma conta futura pendente.</p>';
+
+    // Empréstimos (A Receber PF)
+    document.getElementById('extrato-inv').innerHTML = inv.map(i => `
+      <div class="ext-item">
+        <div class="ext-left">
+          <div class="ext-icon bg-orange">🤝</div>
+          <div class="ext-info">
+            <span class="ext-name">${i.nome}</span>
+            <span class="ext-desc">Capital ${fmt(i.capital)} · Margem ${fmt(i.margemPrevista)}</span>
+          </div>
+        </div>
+        <span class="ext-val green">+ ${fmt(i.aReceber)}</span>
+      </div>
+    `).join('') || '<p class="ext-desc">Nenhum valor a receber.</p>';
 
     // ============ PREENCHER PJ ============
     document.getElementById('pj-saldo').textContent = fmt(saldoPJ);
@@ -448,7 +491,7 @@ details[open] summary::after { transform: rotate(180deg); }
     document.getElementById('pj-m2-bar').style.width = `${pM2}%`;
 
     // Listas PJ
-    document.getElementById('extrato-pj').innerHTML = listPJ.filter(t => t.type === 'expense').map(t => `
+    document.getElementById('extrato-pj').innerHTML = listPJ.map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon ${t.cat === 'Transferência' ? 'bg-purple' : 'bg-blue'}">${t.cat === 'Transferência' ? '💸' : '⚙️'}</div>
@@ -459,25 +502,23 @@ details[open] summary::after { transform: rotate(180deg); }
         </div>
         <span class="ext-val red">− ${fmt(t.amount)}</span>
       </div>
-    `).join('') || '<p class="ext-desc">Nenhuma saída no mês.</p>';
+    `).join('') || '<p class="ext-desc">Nenhuma saída efetivada.</p>';
 
-    // Investimentos
-    document.getElementById('extrato-inv').innerHTML = inv.map(i => `
+    document.getElementById('extrato-pj-pendentes').innerHTML = listPJ_pendentes.map(t => `
       <div class="ext-item">
         <div class="ext-left">
-          <div class="ext-icon bg-orange">📦</div>
+          <div class="ext-icon bg-purple">⏳</div>
           <div class="ext-info">
-            <span class="ext-name">${i.nome}</span>
-            <span class="ext-desc">Capital ${fmt(i.capital)} · Margem ${fmt(i.margemPrevista)}</span>
+            <span class="ext-name">${t.desc}</span>
+            <span class="ext-desc">Vence: ${t.dueDate || t.date}</span>
           </div>
         </div>
-        <span class="ext-val green">+ ${fmt(i.aReceber)}</span>
+        <span class="ext-val orange">− ${fmt(t.amount)}</span>
       </div>
-    `).join('') || '<p class="ext-desc">Nenhum valor a receber.</p>';
+    `).join('') || '<p class="ext-desc">Nenhuma conta futura pendente.</p>';
 
   }
 
-  // Inicializa se já tiver salvo
   if (appData) {
     atualizarInterface();
   } else {
