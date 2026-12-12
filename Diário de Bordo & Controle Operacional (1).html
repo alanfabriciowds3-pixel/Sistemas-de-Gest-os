@@ -107,14 +107,6 @@ details[open] summary::after { transform: rotate(180deg); }
 .card-bar { height: 6px; background: #0B0E14; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
 .card-fill { height: 100%; border-radius: 999px; background: var(--red); }
 
-/* Relatório Comparativo + Leitor de Voz */
-.report-box { background: #0B0E14; border: 1px solid var(--border); border-radius: 14px; padding: 12px; font-size: 12px; line-height: 1.55; color: var(--text); white-space: pre-line; max-height: 240px; overflow-y: auto; }
-.voice-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-.btn-sm { background: #0B0E14; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
-.btn-sm:hover { background: var(--border); }
-.btn-sm.primary { background: var(--purple); border-color: var(--purple); color: #fff; }
-.auto-check { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; margin-left: auto; }
-
 /* Utilitários */
 .bg-purple { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
 .bg-orange { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
@@ -125,24 +117,17 @@ details[open] summary::after { transform: rotate(180deg); }
 </head>
 <body>
 
-<!-- CÁPSULA OCULTA DE MEMÓRIA (REGRAS + MARCO ZERO 12/12/2026) -->
+<!-- CÁPSULA OCULTA DE REGRAS E MARCO ZERO (12/12/2026) -->
 <script id="capsula-memoria" type="application/json">
 {
   "regras": {
     "marcoZeroFixo": "2026-12-12",
-    "comparacao": "Ao importar um novo JSON, comparar o estado atual com o marco zero (12/12/2026) e com o último backup salvo anteriormente.",
-    "acumulacao": "O JSON do sistema já carrega o histórico/lançamentos; não exige envio diário obrigatório, mas calcula o delta do período e o acumulado desde o marco zero.",
-    "leitura": "Gerar relatório comparativo automático e acionar leitura em voz alta (pt-BR) com controles de pausar, continuar e parar."
+    "formatoRelatorio": "Gerar arquivo .txt único ao baixar, com leitura humana espaçada no início, aviso claro de corte para código de IA e cápsula técnica estruturada ao final.",
+    "gatilhosAprofundamento": ["aprofunde", "avance", "ignore o relatório e aprofunde"],
+    "comparacao": "Cruzar o JSON atual com o marco zero de 12/12/2026 e com o último backup registrado, mostrando evolução acumulada e mudanças do período."
   },
   "marcoZero": {
     "savedAt": "2026-12-12",
-    "accounts": [
-      { "id": "cash", "name": "Dinheiro em Caixa", "opening": 0 },
-      { "id": "caixa", "name": "Caixa Econômica", "opening": 0 },
-      { "id": "nubank", "name": "Nubank", "opening": 0 },
-      { "id": "c6", "name": "C6 Bank", "opening": 0 },
-      { "id": "inter", "name": "Inter", "opening": 0 }
-    ],
     "cards": [
       { "id": "card_riachuelo", "name": "Riachuelo", "limit": 2020, "bill": 1482.11, "dueDay": 23 },
       { "id": "card_neon", "name": "Neon", "limit": 2137, "bill": 205.9, "dueDay": 21 },
@@ -197,24 +182,10 @@ details[open] summary::after { transform: rotate(180deg); }
       <div class="subtitle" id="date-header">Carregando...</div>
     </div>
     <div class="header-actions">
+      <!-- O segredo para o celular: input file escondido, acionado pelo botão -->
       <input type="file" id="fileInput" accept=".json" style="display: none;" />
       <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON">⬆️</button>
-      <button class="icon-btn" onclick="exportJson()" title="Exportar JSON">⬇️</button>
-    </div>
-  </div>
-
-  <!-- RELATÓRIO COMPARATIVO + LEITOR DE VOZ -->
-  <div class="card" id="comparativo-card">
-    <h2 class="sec-title" style="margin-bottom:10px;">Leitura Comparativa & Voz</h2>
-    <div class="report-box" id="report-text">Importe um novo JSON para comparar com o marco zero de 12/12/2026 e com o último backup.</div>
-    <div class="voice-controls">
-      <button class="btn-sm primary" onclick="lerRelatorio(true)">🔊 Ler</button>
-      <button class="btn-sm" onclick="pausarOuRetomar()">⏸️ Pausar / Seguir</button>
-      <button class="btn-sm" onclick="pararLeitura()">⏹️ Parar</button>
-      <label class="auto-check">
-        <input type="checkbox" id="autoReadToggle" checked>
-        Auto-ler ao importar
-      </label>
+      <button class="icon-btn" onclick="exportRelatorioTxt()" title="Baixar Relatório (.txt)">⬇️</button>
     </div>
   </div>
 
@@ -249,6 +220,7 @@ details[open] summary::after { transform: rotate(180deg); }
     </div>
 
     <div class="card bars-card">
+      <!-- Teto Pró-labore com Alerta Flutuante -->
       <div>
         <div class="bar-header">
           <span>Teto Pró-labore (R$ 3.000)</span>
@@ -264,6 +236,7 @@ details[open] summary::after { transform: rotate(180deg); }
         </div>
       </div>
 
+      <!-- Evitáveis -->
       <div>
         <div class="bar-header"><span>Gastos Evitáveis (Mês)</span><span>Teto: R$ 300</span></div>
         <div class="bar-track"><div class="bar-fill bg-orange" id="pf-evit-bar" style="width: 0%"></div></div>
@@ -282,11 +255,13 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     </div>
 
+    <!-- Cartões de Crédito -->
     <div class="card" id="cartoes-container" style="display: none;">
       <h2 class="sec-title">Cartões de Crédito</h2>
       <div id="cartoes-list"></div>
     </div>
 
+    <!-- Extratos PF -->
     <div class="card">
       <h2 class="sec-title">Extratos</h2>
       <details>
@@ -370,18 +345,49 @@ details[open] summary::after { transform: rotate(180deg); }
 
 <script>
   const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const fmtDelta = (v) => (v >= 0 ? "+" : "−") + " " + fmt(Math.abs(v));
+  const fmtFala = (v) => Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " reais";
+  const fmtDeltaFala = (v) => (v >= 0 ? "mais " : "menos ") + fmtFala(Math.abs(v));
 
   const capsula = JSON.parse(document.getElementById("capsula-memoria").textContent);
   const marcoZero = capsula.marcoZero;
 
   let prevData = JSON.parse(localStorage.getItem("diario_bordo_prev_data")) || null;
   let appData = JSON.parse(localStorage.getItem("diario_bordo_data")) || null;
-  let ultimoRelatorio = "";
 
   document.getElementById('date-header').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 
-  function calcularMetricas(data) {
+  // IMPORTAÇÃO MANUAL (A salvação do celular)
+  document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      try {
+        const novoJson = JSON.parse(event.target.result);
+        if (appData) {
+          prevData = appData;
+          localStorage.setItem("diario_bordo_prev_data", JSON.stringify(prevData));
+        }
+        appData = novoJson;
+        localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
+        atualizarInterface();
+        // Aviso rápido em vez de alert chato
+        const header = document.getElementById('date-header');
+        const oldText = header.textContent;
+        header.textContent = "✅ JSON Atualizado!";
+        header.style.color = "var(--green)";
+        setTimeout(() => {
+          header.textContent = oldText;
+          header.style.color = "var(--muted)";
+        }, 3000);
+      } catch (err) {
+        alert("Erro ao ler o arquivo JSON.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  function resumirDados(data) {
     const txs = (data && data.txs) || [];
     const pjAcc = ["caixa"];
     const pfAcc = ["c6", "nubank", "inter", "cash"];
@@ -389,13 +395,121 @@ details[open] summary::after { transform: rotate(180deg); }
 
     let saldoPF = 0, saldoPJ = 0, prolaboreUsado = 0, gastosEvitaveis = 0, fixasPendentes = 0, cartoesTotal = 0;
     let pjEntradas = 0, pjSaidas = 0, pjProlabore = 0;
-    let listPF = [], listPendentesPF = [], listPJ = [], listPJ_pendentes = [], listInvestimento = [];
 
     txs.forEach(t => {
       const amt = Number(t.amount || 0);
       const isPJ = pjAcc.includes(t.accountId);
       const isPF = pfAcc.includes(t.accountId);
       const inMonth = (t.date || "").startsWith(currentMonth);
+
+      if (t.status === "paid") {
+        if (isPJ) { if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt; }
+        if (isPF) { if (t.type === "income") saldoPF += amt; else saldoPF -= amt; }
+      }
+
+      if (inMonth) {
+        if (isPF) {
+          if (t.status === "pending" && (t.cat === "Assinaturas" || t.cat === "Outros")) fixasPendentes += amt;
+          if (t.status !== "pending" && t.type === "expense" && t.cat === "Gasto") gastosEvitaveis += amt;
+        }
+        if (isPJ && t.status !== "pending") {
+          if (t.type === "income") pjEntradas += amt;
+          if (t.type === "expense") {
+            if (t.cat === "Transferência") { prolaboreUsado += amt; pjProlabore += amt; }
+            else { pjSaidas += amt; }
+          }
+        }
+      }
+    });
+
+    const cartoes = (data && data.cards) || [];
+    cartoes.forEach(c => { if (Number(c.bill || 0) > 0) cartoesTotal += Number(c.bill); });
+
+    const inv = (data && data.inv) || [];
+    const invAReceber = inv.reduce((acc, i) => acc + Number(i.aReceber || 0), 0);
+    const faltaReceberPJ = Math.max(0, 3000 - prolaboreUsado);
+    const aPagarPF = fixasPendentes + cartoesTotal;
+    const projecaoPF = saldoPF + faltaReceberPJ - aPagarPF;
+
+    return {
+      saldoPF, saldoPJ, prolaboreUsado, gastosEvitaveis,
+      aPagarPF, projecaoPF, pjEntradas, pjSaidas, pjProlabore, invAReceber
+    };
+  }
+
+  function gerarTextoRelatorioUniversal() {
+    const baseAtual = appData || marcoZero;
+    const mAtual = resumirDados(baseAtual);
+    const mZero = resumirDados(marcoZero);
+    const mAnt = prevData ? resumirDados(prevData) : mZero;
+    const dataHoje = new Date().toLocaleDateString("pt-BR");
+
+    const leituraHumana = [
+      `Relatório do Diário de Bordo, gerado em ${dataHoje}.`,
+      "",
+      `Na conta pessoal, o saldo atual é de ${fmtFala(mAtual.saldoPF)}. Em comparação ao marco zero de 12 de dezembro, a variação é de ${fmtDeltaFala(mAtual.saldoPF - mZero.saldoPF)}. Em relação ao último backup registrado, a variação é de ${fmtDeltaFala(mAtual.saldoPF - mAnt.saldoPF)}. A projeção pessoal com contas futuras é de ${fmtFala(mAtual.projecaoPF)}, com ${fmtFala(mAtual.aPagarPF)} a pagar na agenda e cartões.`,
+      "",
+      `O pró-labore recebido no mês está em ${fmtFala(mAtual.prolaboreUsado)}, de um teto de 3.000 reais. Os gastos evitáveis estão em ${fmtFala(mAtual.gastosEvitaveis)}, de um teto de 300 reais. Os investimentos previstos a receber somam ${fmtFala(mAtual.invAReceber)}.`,
+      "",
+      `Na empresa, o capital de giro está em ${fmtFala(mAtual.saldoPJ)}. Em comparação ao marco zero de 12 de dezembro, a variação é de ${fmtDeltaFala(mAtual.saldoPJ - mZero.saldoPJ)}. Em relação ao último backup registrado, a variação é de ${fmtDeltaFala(mAtual.saldoPJ - mAnt.saldoPJ)}. Faltam ${fmtFala(Math.max(0, 35000 - mAtual.saldoPJ))} para a meta 1 de 35.000 reais.`,
+      "",
+      "Atenção: os próximos caracteres são código de IA. Fim da leitura comum."
+    ].join("\n");
+
+    const capsulaTecnica = JSON.stringify({
+      regras: capsula.regras,
+      marcoZeroResumo: mZero,
+      ultimoBackupResumo: mAnt,
+      estadoAtualResumo: mAtual,
+      dadosAtuais: baseAtual
+    }, null, 2);
+
+    return `${leituraHumana}\n\n--- CAPSULA_IA_INICIO ---\n${capsulaTecnica}\n--- CAPSULA_IA_FIM ---`;
+  }
+
+  function exportRelatorioTxt() {
+    const conteudo = gerarTextoRelatorioUniversal();
+    const blob = new Blob([conteudo], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `relatorio_diario_bordo_${new Date().toISOString().slice(0,10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function switchTab(tab) {
+    const container = document.getElementById('segmented');
+    const buttons = container.querySelectorAll('button');
+    if (tab === 'pf') {
+      container.classList.remove('is-pj');
+      buttons[0].classList.add('active'); buttons[1].classList.remove('active');
+      document.getElementById('tab-pf').classList.add('active'); document.getElementById('tab-pj').classList.remove('active');
+    } else {
+      container.classList.add('is-pj');
+      buttons[1].classList.add('active'); buttons[0].classList.remove('active');
+      document.getElementById('tab-pj').classList.add('active'); document.getElementById('tab-pf').classList.remove('active');
+    }
+  }
+
+  function atualizarInterface() {
+    if (!appData) return;
+
+    const txs = appData.txs || [];
+    const pjAcc = ["caixa"];
+    const pfAcc = ["c6", "nubank", "inter", "cash"];
+    
+    const currentMonth = new Date().toISOString().slice(0, 7);
+
+    let saldoPF = 0, saldoPJ = 0, prolaboreUsado = 0, gastosEvitaveis = 0, fixasPendentes = 0, cartoesTotal = 0;
+    let pjEntradas = 0, pjSaidas = 0, pjProlabore = 0;
+    let listPF = [], listPendentesPF = [], listPJ = [], listPJ_pendentes = [], listInvestimento = [];
+
+    txs.forEach(t => {
+      const amt = Number(t.amount);
+      const isPJ = pjAcc.includes(t.accountId);
+      const isPF = pfAcc.includes(t.accountId);
+      const inMonth = t.date.startsWith(currentMonth);
 
       if (t.status === "paid") {
         if (isPJ) { if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt; }
@@ -430,187 +544,67 @@ details[open] summary::after { transform: rotate(180deg); }
       }
     });
 
-    const cartoes = (data && data.cards) || [];
-    cartoes.forEach(c => { if (Number(c.bill || 0) > 0) cartoesTotal += Number(c.bill); });
+    const cartoes = appData.cards || [];
+    cartoes.forEach(c => { if (c.bill > 0) cartoesTotal += Number(c.bill); });
 
-    const inv = (data && data.inv) || [];
-    const invAReceber = inv.reduce((acc, i) => acc + Number(i.aReceber || 0), 0);
+    const inv = appData.inv || [];
+
+    // PREENCHER PF
     const tetoProlabore = 3000;
     const faltaReceberPJ = Math.max(0, tetoProlabore - prolaboreUsado);
-    const aPagarPF = fixasPendentes + cartoesTotal;
-    const projecaoPF = saldoPF + faltaReceberPJ - aPagarPF;
 
-    return {
-      saldoPF, saldoPJ, prolaboreUsado, gastosEvitaveis,
-      aPagarPF, projecaoPF, pjEntradas, pjSaidas, pjProlabore,
-      resultadoLiquidoPJ: pjEntradas - pjSaidas - pjProlabore,
-      invAReceber, cartoes, inv, listPF, listPendentesPF, listPJ, listPJ_pendentes, listInvestimento
-    };
-  }
-
-  function gerarRelatorioComparativo(atualData, anteriorData) {
-    const mAtual = calcularMetricas(atualData);
-    const mBase = calcularMetricas(marcoZero);
-    const mAnt = anteriorData ? calcularMetricas(anteriorData) : mBase;
-
-    const linhas = [
-      `• PF: ${fmt(mAtual.saldoPF)} (vs 12/12: ${fmtDelta(mAtual.saldoPF - mBase.saldoPF)} | vs último: ${fmtDelta(mAtual.saldoPF - mAnt.saldoPF)}). Projeção: ${fmt(mAtual.projecaoPF)}.`,
-      `• PJ: ${fmt(mAtual.saldoPJ)} (vs 12/12: ${fmtDelta(mAtual.saldoPJ - mBase.saldoPJ)} | vs último: ${fmtDelta(mAtual.saldoPJ - mAnt.saldoPJ)}). Falta Meta 1: ${fmt(Math.max(0, 35000 - mAtual.saldoPJ))}.`,
-      `• Pró-labore: ${fmt(mAtual.prolaboreUsado)} de R$ 3.000,00 | Evitáveis: ${fmt(mAtual.gastosEvitaveis)} de R$ 300,00.`,
-      `• A pagar PF: ${fmt(mAtual.aPagarPF)} | A receber inv.: ${fmt(mAtual.invAReceber)}.`
-    ];
-
-    ultimoRelatorio = linhas.join("\n");
-    document.getElementById("report-text").textContent = ultimoRelatorio;
-    return ultimoRelatorio;
-  }
-
-  function lerRelatorio(reiniciar = false) {
-    if (!("speechSynthesis" in window)) return;
-    if (!ultimoRelatorio) {
-      ultimoRelatorio = gerarRelatorioComparativo(appData || marcoZero, prevData);
-    }
-    if (reiniciar) {
-      window.speechSynthesis.cancel();
-    }
-    const fala = new SpeechSynthesisUtterance(ultimoRelatorio.replace(/[•|]/g, " "));
-    fala.lang = "pt-BR";
-    fala.rate = 1.05;
-    window.speechSynthesis.speak(fala);
-  }
-
-  function pausarOuRetomar() {
-    if (!("speechSynthesis" in window)) return;
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    } else if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.pause();
-    }
-  }
-
-  function pararLeitura() {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-  }
-
-  document.getElementById('fileInput').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(event) {
-      try {
-        const novoJson = JSON.parse(event.target.result);
-        if (appData) {
-          prevData = appData;
-          localStorage.setItem("diario_bordo_prev_data", JSON.stringify(prevData));
-        }
-        appData = novoJson;
-        localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
-        atualizarInterface();
-        gerarRelatorioComparativo(appData, prevData);
-
-        const header = document.getElementById('date-header');
-        const oldText = header.textContent;
-        header.textContent = "✅ JSON Comparado!";
-        header.style.color = "var(--green)";
-        setTimeout(() => {
-          header.textContent = oldText;
-          header.style.color = "var(--muted)";
-        }, 3000);
-
-        if (document.getElementById("autoReadToggle").checked) {
-          lerRelatorio(true);
-        }
-      } catch (err) {
-        alert("Erro ao ler o arquivo JSON.");
-      }
-    };
-    reader.readAsText(file);
-  });
-
-  function exportJson() {
-    const baseExport = appData || { ...marcoZero, _capsula: capsula };
-    const blob = new Blob([JSON.stringify(baseExport, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `backup_gestao_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function switchTab(tab) {
-    const container = document.getElementById('segmented');
-    const buttons = container.querySelectorAll('button');
-    if (tab === 'pf') {
-      container.classList.remove('is-pj');
-      buttons[0].classList.add('active'); buttons[1].classList.remove('active');
-      document.getElementById('tab-pf').classList.add('active'); document.getElementById('tab-pj').classList.remove('active');
-    } else {
-      container.classList.add('is-pj');
-      buttons[1].classList.add('active'); buttons[0].classList.remove('active');
-      document.getElementById('tab-pj').classList.add('active'); document.getElementById('tab-pf').classList.remove('active');
-    }
-  }
-
-  function atualizarInterface() {
-    if (!appData) return;
-    const m = calcularMetricas(appData);
-    const tetoProlabore = 3000;
-    const faltaReceberPJ = Math.max(0, tetoProlabore - m.prolaboreUsado);
-
-    document.getElementById('pf-saldo').textContent = fmt(m.saldoPF);
+    document.getElementById('pf-saldo').textContent = fmt(saldoPF);
     document.getElementById('pf-receber-pj').textContent = fmt(faltaReceberPJ);
     
+    const projecao = saldoPF + faltaReceberPJ - fixasPendentes - cartoesTotal;
     const projEl = document.getElementById('pf-projecao');
-    projEl.textContent = `Projeção c/ futuras: ${fmt(m.projecaoPF)}`;
-    projEl.className = `hero-pred ${m.projecaoPF >= 0 ? 'green' : 'red'}`;
+    projEl.textContent = `Projeção c/ futuras: ${fmt(projecao)}`;
+    projEl.className = `hero-pred ${projecao >= 0 ? 'green' : 'red'}`;
 
-    document.getElementById('pf-pagar').textContent = fmt(m.aPagarPF);
+    document.getElementById('pf-pagar').textContent = fmt(fixasPendentes + cartoesTotal);
 
     const alertaProlabore = appData.teto && appData.teto.alertLimit ? appData.teto.alertLimit : 1700;
     const pctAlerta = (alertaProlabore / tetoProlabore) * 100;
     document.getElementById('pf-alerta-line').style.left = `${pctAlerta}%`;
     document.getElementById('pf-prolabore-alerta-txt').textContent = `Alerta: ${fmt(alertaProlabore)}`;
 
-    const pPro = Math.min(100, (m.prolaboreUsado / tetoProlabore) * 100);
+    const pPro = Math.min(100, (prolaboreUsado / tetoProlabore) * 100);
     const proBar = document.getElementById('pf-prolabore-bar');
     const proGasto = document.getElementById('pf-prolabore-gasto');
     
     proBar.style.width = `${pPro}%`;
-    proGasto.textContent = fmt(m.prolaboreUsado);
+    proGasto.textContent = fmt(prolaboreUsado);
 
-    if (m.prolaboreUsado > tetoProlabore) {
+    if (prolaboreUsado > tetoProlabore) {
       proBar.className = "bar-fill bg-red";
       proGasto.className = "text-red";
-      proGasto.textContent = `${fmt(m.prolaboreUsado)} (+${fmt(m.prolaboreUsado - tetoProlabore)} acima)`;
+      proGasto.textContent = `${fmt(prolaboreUsado)} (+${fmt(prolaboreUsado - tetoProlabore)} acima)`;
     }
 
     document.getElementById('pf-prolabore-falta').textContent = fmt(faltaReceberPJ);
 
-    const pEvit = Math.min(100, (m.gastosEvitaveis / 300) * 100);
+    const pEvit = Math.min(100, (gastosEvitaveis / 300) * 100);
     document.getElementById('pf-evit-bar').style.width = `${pEvit}%`;
-    document.getElementById('pf-evit-gasto').textContent = fmt(m.gastosEvitaveis);
-    document.getElementById('pf-evit-falta').textContent = fmt(Math.max(0, 300 - m.gastosEvitaveis));
+    document.getElementById('pf-evit-gasto').textContent = fmt(gastosEvitaveis);
+    document.getElementById('pf-evit-falta').textContent = fmt(Math.max(0, 300 - gastosEvitaveis));
 
-    const totalInv = m.listInvestimento.reduce((a,b)=>a+Number(b.amount||0),0);
-    const totalPie = m.aPagarPF + m.gastosEvitaveis + totalInv;
+    const totalPie = fixasPendentes + gastosEvitaveis + listInvestimento.reduce((a,b)=>a+b.amount,0);
     if (totalPie > 0) {
-      const pF = (m.aPagarPF / totalPie) * 100;
-      const pE = (m.gastosEvitaveis / totalPie) * 100;
+      const pF = (fixasPendentes / totalPie) * 100;
+      const pE = (gastosEvitaveis / totalPie) * 100;
       document.getElementById('pf-donut').style.background = `conic-gradient(var(--purple) 0% ${pF}%, var(--red) ${pF}% ${pF+pE}%, var(--orange) ${pF+pE}% 100%)`;
       document.getElementById('pf-legend').innerHTML = `
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>A Pagar</span><span class="leg-val">${fmt(m.aPagarPF)}</span></div>
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-red"></span>Evitáveis</span><span class="leg-val">${fmt(m.gastosEvitaveis)}</span></div>
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento</span><span class="leg-val">${fmt(totalInv)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-red"></span>Evitáveis</span><span class="leg-val">${fmt(gastosEvitaveis)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento</span><span class="leg-val">${fmt(listInvestimento.reduce((a,b)=>a+b.amount,0))}</span></div>
       `;
     }
 
-    if (m.cartoes.length > 0) {
+    if (cartoes.length > 0) {
       document.getElementById('cartoes-container').style.display = 'block';
-      document.getElementById('cartoes-list').innerHTML = m.cartoes.map(c => {
-        if (Number(c.bill || 0) <= 0) return ''; 
-        const pct = Math.min(100, (Number(c.bill) / Number(c.limit || 1)) * 100);
+      document.getElementById('cartoes-list').innerHTML = cartoes.map(c => {
+        if (c.bill <= 0) return ''; 
+        const pct = Math.min(100, (c.bill / c.limit) * 100);
         return `
           <div class="card-item">
             <div class="card-header"><span>${c.name}</span><span>${fmt(c.bill)} / ${fmt(c.limit)}</span></div>
@@ -621,7 +615,7 @@ details[open] summary::after { transform: rotate(180deg); }
       }).join('');
     }
 
-    document.getElementById('extrato-pf').innerHTML = m.listPF.slice(0, 20).map(t => `
+    document.getElementById('extrato-pf').innerHTML = listPF.slice(0, 20).map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon ${t.type === 'income' ? 'bg-green' : 'bg-red'}">${t.type === 'income' ? '↓' : '↑'}</div>
@@ -634,7 +628,7 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     `).join('') || '<p class="ext-desc">Nenhum lançamento efetivado.</p>';
 
-    document.getElementById('extrato-pendentes').innerHTML = m.listPendentesPF.map(t => `
+    document.getElementById('extrato-pendentes').innerHTML = listPendentesPF.map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon bg-purple">⏳</div>
@@ -647,7 +641,7 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     `).join('') || '<p class="ext-desc">Nenhuma conta futura pendente.</p>';
 
-    document.getElementById('extrato-inv').innerHTML = m.inv.map(i => `
+    document.getElementById('extrato-inv').innerHTML = inv.map(i => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon bg-orange">📦</div>
@@ -660,34 +654,37 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     `).join('') || '<p class="ext-desc">Nenhum investimento a receber.</p>';
 
-    document.getElementById('pj-saldo').textContent = fmt(m.saldoPJ);
-    const faltaM1 = Math.max(0, 35000 - m.saldoPJ);
+    // PREENCHER PJ
+    document.getElementById('pj-saldo').textContent = fmt(saldoPJ);
+    const faltaM1 = Math.max(0, 35000 - saldoPJ);
     document.getElementById('pj-meta-txt').textContent = `Faltam ${fmt(faltaM1)} para a Meta 1`;
 
-    const pM1 = Math.min(100, (m.saldoPJ / 35000) * 100);
+    const pM1 = Math.min(100, (saldoPJ / 35000) * 100);
     document.getElementById('pj-m1-txt').textContent = `${Math.round(pM1)}%`;
     document.getElementById('pj-m1-bar').style.width = `${pM1}%`;
 
-    const pM2 = Math.min(100, (m.saldoPJ / 60000) * 100);
+    const pM2 = Math.min(100, (saldoPJ / 60000) * 100);
     document.getElementById('pj-m2-txt').textContent = `${Math.round(pM2)}%`;
     document.getElementById('pj-m2-bar').style.width = `${pM2}%`;
 
-    document.getElementById('pj-entradas').textContent = fmt(m.pjEntradas);
-    document.getElementById('pj-saidas').textContent = fmt(m.pjSaidas);
-    document.getElementById('pj-prolabore-pago').textContent = fmt(m.pjProlabore);
-    document.getElementById('pj-resultado').textContent = fmt(m.resultadoLiquidoPJ);
+    document.getElementById('pj-entradas').textContent = fmt(pjEntradas);
+    document.getElementById('pj-saidas').textContent = fmt(pjSaidas);
+    document.getElementById('pj-prolabore-pago').textContent = fmt(pjProlabore);
+    const resultadoLiquido = pjEntradas - pjSaidas - pjProlabore;
+    document.getElementById('pj-resultado').textContent = fmt(resultadoLiquido);
 
-    const totalPiePJ = m.pjSaidas + m.pjProlabore;
+    const totalPiePJ = pjSaidas + pjProlabore;
     if (totalPiePJ > 0) {
-      const pS = (m.pjSaidas / totalPiePJ) * 100;
+      const pS = (pjSaidas / totalPiePJ) * 100;
+      const pP = (pjProlabore / totalPiePJ) * 100;
       document.getElementById('pj-donut').style.background = `conic-gradient(var(--blue) 0% ${pS}%, var(--purple) ${pS}% 100%)`;
       document.getElementById('pj-legend').innerHTML = `
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-blue"></span>Operação / Custos</span><span class="leg-val">${fmt(m.pjSaidas)}</span></div>
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Pró-labore</span><span class="leg-val">${fmt(m.pjProlabore)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-blue"></span>Operação / Custos</span><span class="leg-val">${fmt(pjSaidas)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Pró-labore</span><span class="leg-val">${fmt(pjProlabore)}</span></div>
       `;
     }
 
-    document.getElementById('extrato-pj').innerHTML = m.listPJ.filter(t => t.type === 'expense').map(t => `
+    document.getElementById('extrato-pj').innerHTML = listPJ.filter(t => t.type === 'expense').map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon ${t.cat === 'Transferência' ? 'bg-purple' : 'bg-blue'}">${t.cat === 'Transferência' ? '💸' : '⚙️'}</div>
@@ -700,7 +697,7 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     `).join('') || '<p class="ext-desc">Nenhuma saída efetivada.</p>';
 
-    document.getElementById('extrato-pj-pendentes').innerHTML = m.listPJ_pendentes.map(t => `
+    document.getElementById('extrato-pj-pendentes').innerHTML = listPJ_pendentes.map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon bg-purple">⏳</div>
@@ -716,10 +713,8 @@ details[open] summary::after { transform: rotate(180deg); }
 
   if (appData) {
     atualizarInterface();
-    gerarRelatorioComparativo(appData, prevData);
   } else {
-    document.getElementById('date-header').textContent = "Marco zero 12/12 pronto";
-    gerarRelatorioComparativo(marcoZero, null);
+    document.getElementById('date-header').textContent = "Aguardando JSON...";
   }
 </script>
 </body>
