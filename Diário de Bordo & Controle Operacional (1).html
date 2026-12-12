@@ -1,1258 +1,350 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diário de Bordo & Controle Operacional</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Diário de Bordo — Caixa & Rotina</title>
   <style>
-    /* Ajustes finos de barra de rolagem e transições */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #09090b; }
-    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
-    @keyframes pulseBorder {
-      0%, 100% { border-color: rgba(245, 158, 11, 0.4); }
-      50% { border-color: rgba(245, 158, 11, 1); }
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --border: #232f44;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #a855f7;
     }
-    .alarm-ringing {
-      animation: pulseBorder 1s infinite;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { margin: 0; font-size: 1.2rem; }
+    h2 { margin: 0 0 10px 0; font-size: 1rem; color: var(--muted); }
+    .badge { padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .work { background: rgba(59,130,246,.18); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
+    .rest { background: rgba(16,185,129,.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
+    button {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      padding: 9px 12px; border-radius: 10px; font-weight: 600; cursor: pointer;
     }
+    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.green { background: var(--green); border-color: var(--green); color: #06281e; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .kpi { background: #0d131d; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+    .kpi .val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .pie-box { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .pie {
+      width: 140px; height: 140px; border-radius: 50%; flex-shrink: 0;
+      background: conic-gradient(var(--green) 0% 70%, var(--amber) 70% 80%, var(--purple) 80% 90%, var(--red) 90% 100%);
+      position: relative;
+    }
+    .pie::after {
+      content: ""; position: absolute; inset: 34px; border-radius: 50%; background: var(--card);
+    }
+    .legend { display: grid; gap: 6px; font-size: 0.85rem; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .bar-item { margin-bottom: 12px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; }
+    .bar-track { height: 14px; background: #0d131d; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+    ul { margin: 6px 0 0 18px; padding: 0; font-size: 0.88rem; }
+    li { margin-bottom: 4px; }
+    textarea {
+      width: 100%; min-height: 90px; background: #0d131d; color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.85rem;
+      display: none; margin-top: 10px;
+    }
+    .status { font-size: 0.82rem; color: #6ee7b7; min-height: 18px; }
   </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen flex flex-col">
-
-  <!-- Toast / Notificação Flutuante (substitui qualquer alert) -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-zinc-900 border border-emerald-500/40 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 transition-all">
-    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-    <span id="toast-msg" class="text-sm font-medium">Ação concluída.</span>
-  </div>
-
-  <!-- Modal para Colar JSON ou Visualizar Detalhes -->
-  <div id="json-modal" class="fixed inset-0 z-40 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
-      <div class="flex items-center justify-between">
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="row">
         <div>
-          <h3 class="text-lg font-bold text-zinc-100">Colar Backup JSON</h3>
-          <p class="text-xs text-zinc-400">Cole o conteúdo completo do seu <code class="text-emerald-400">backup_gestao_*.json</code> abaixo.</p>
+          <h1>Diário de Bordo — Caixa & Rotina</h1>
+          <div id="dateInfo" style="color:var(--muted);font-size:0.85rem;margin-top:3px;"></div>
         </div>
-        <button onclick="closeJsonModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition">
-          ✕
-        </button>
+        <div class="row">
+          <span id="routineBadge" class="badge"></span>
+          <label class="button" style="background:#1e293b;border:1px solid #334155;padding:9px 12px;border-radius:10px;font-weight:600;cursor:pointer;">
+            Carregar .JSON
+            <input type="file" id="fileInput" accept=".json" style="display:none;" />
+          </label>
+          <button onclick="togglePaste()">Colar JSON</button>
+          <button class="green" onclick="openGeminiWithCheckin()">Abrir Gemini (Check-in)</button>
+        </div>
       </div>
-      <textarea id="json-paste-area" rows="10" placeholder='{"accounts": [...], "txs": [...], ...}' class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 font-mono text-xs text-zinc-200 focus:outline-none focus:border-emerald-500"></textarea>
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <button onclick="closeJsonModal()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-medium text-zinc-200 transition">Cancelar</button>
-        <button onclick="processPastedJson()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold text-white transition">Processar JSON</button>
+      <textarea id="jsonPaste" placeholder="Cole aqui o conteúdo do seu backup JSON..."></textarea>
+      <div class="row" style="margin-top:8px;">
+        <button id="applyPasteBtn" class="primary" style="display:none;" onclick="applyPastedJson()">Aplicar JSON Colado</button>
+        <div id="statusMsg" class="status"></div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Dinheiro da Empresa (Caixa Econômica)</div>
+        <div id="kpiEmpresa" class="val" style="color:var(--green);">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">A Receber (Operações)</div>
+        <div id="kpiReceber" class="val" style="color:var(--amber);">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Contas Fixas Pessoais</div>
+        <div id="kpiFixas" class="val" style="color:var(--purple);">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">Gastos Evitáveis Pessoais</div>
+        <div id="kpiEvitaveis" class="val" style="color:var(--red);">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Pizza da Distribuição</h2>
+        <div class="pie-box">
+          <div id="pieChart" class="pie"></div>
+          <div id="pieLegend" class="legend"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Barrinhas de Evolução & Limite</h2>
+        <div class="bar-item">
+          <div class="bar-head"><span>Meta 1 — R$ 35.000</span><span id="lbl35k">0%</span></div>
+          <div class="bar-track"><div id="bar35k" class="bar-fill" style="background:var(--blue);width:0%;"></div></div>
+        </div>
+        <div class="bar-item">
+          <div class="bar-head"><span>Meta 2 — R$ 60.000</span><span id="lbl60k">0%</span></div>
+          <div class="bar-track"><div id="bar60k" class="bar-fill" style="background:var(--green);width:0%;"></div></div>
+        </div>
+        <div class="bar-item" style="margin-bottom:0;">
+          <div class="bar-head"><span>Gastos Evitáveis vs. Limite Mensal (R$ 300)</span><span id="lblEvit">0%</span></div>
+          <div class="bar-track"><div id="barEvit" class="bar-fill" style="background:var(--red);width:0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Contas Fixas (Moradia, Energia & Assinaturas)</h2>
+        <ul id="listFixas"></ul>
+      </div>
+      <div class="card">
+        <h2>Gastos Evitáveis & Alerta Empresa</h2>
+        <ul id="listEvitaveis"></ul>
       </div>
     </div>
   </div>
-
-  <!-- Cabeçalho Principal -->
-  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold text-lg">
-            DB
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-bold tracking-tight text-zinc-100">Diário de Bordo & Controle Operacional</h1>
-              <span id="backup-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Base: 12/12/2026
-              </span>
-            </div>
-            <p class="text-xs text-zinc-400">Ponte JSON • Agenda com Alarmes • Check-in Estratégico</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Barra de Ações Rápidas de Backup -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-          <span>Importar .JSON</span>
-          <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleFileUpload(event)" />
-        </label>
-
-        <button onclick="openJsonModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs sm:text-sm font-medium transition">
-          <span>Colar JSON</span>
-        </button>
-
-        <button onclick="loadDefaultSample(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs sm:text-sm font-medium transition" title="Restaurar dados do backup de 12/12/2026">
-          <span>Exemplo 12/12</span>
-        </button>
-
-        <button onclick="exportConsolidatedJson()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-xs sm:text-sm font-medium transition" title="Baixar JSON atualizado com o Diário de Bordo">
-          <span>Exportar Backup</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Navegação por Abas -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 border-t border-zinc-900 pt-1">
-      <button onclick="switchTab('overview')" id="tab-btn-overview" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-emerald-500 text-emerald-400 whitespace-nowrap transition">
-        1. Visão Geral & Caixa
-      </button>
-      <button onclick="switchTab('logbook')" id="tab-btn-logbook" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition">
-        2. Diário de Bordo & Lote
-      </button>
-      <button onclick="switchTab('alarms')" id="tab-btn-alarms" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition flex items-center gap-2">
-        <span>3. Agenda com Alarmes</span>
-        <span id="nav-timer-pill" class="hidden px-2 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30">00:00</span>
-      </button>
-      <button onclick="switchTab('checkin')" id="tab-btn-checkin" class="tab-btn px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition">
-        4. Exportar Check-in IA
-      </button>
-    </div>
-  </header>
-
-  <!-- Conteúdo Principal -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-
-    <!-- ==================== ABA 1: VISÃO GERAL & CAIXA ==================== -->
-    <section id="tab-overview" class="space-y-6">
-
-      <!-- KPIs Principais -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
-            <span>Saldo Líquido Realizado</span>
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-medium">Em Conta</span>
-          </div>
-          <div id="kpi-net-balance" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">R$ 0,00</div>
-          <p id="kpi-net-sub" class="text-xs text-zinc-400 mt-1.5">Soma das contas pagas</p>
-        </div>
-
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
-            <span>Contas Pendentes</span>
-            <span class="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-medium">A Pagar</span>
-          </div>
-          <div id="kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-400 tracking-tight">R$ 0,00</div>
-          <p id="kpi-post-bills" class="text-xs text-zinc-300 mt-1.5 font-medium">Sobra pós-contas: R$ 0,00</p>
-        </div>
-
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
-            <span>A Receber (Operações)</span>
-            <span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-400 font-medium">Giro / Inv</span>
-          </div>
-          <div id="kpi-receivable" class="text-2xl sm:text-3xl font-extrabold text-sky-400 tracking-tight">R$ 0,00</div>
-          <p id="kpi-receivable-sub" class="text-xs text-zinc-400 mt-1.5">Capital + margem prevista</p>
-        </div>
-
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5">
-          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
-            <span>Faturas de Cartão</span>
-            <span class="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 font-medium">Atenção</span>
-          </div>
-          <div id="kpi-cards" class="text-2xl sm:text-3xl font-extrabold text-rose-400 tracking-tight">R$ 0,00</div>
-          <p id="kpi-cards-sub" class="text-xs text-zinc-400 mt-1.5">Fora das contas pendentes</p>
-        </div>
-      </div>
-
-      <!-- Barra de Progresso das Metas de Capital -->
-      <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-zinc-100">Progresso de Recomposição de Capital</h2>
-            <p class="text-xs text-zinc-400">Calculado sobre a sobra líquida pós-contas fixas (<span id="cap-base-label" class="text-emerald-400 font-semibold">R$ 0,00</span>)</p>
-          </div>
-          <div class="flex items-center gap-3 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">1º Degrau: <strong id="cap-step1-label" class="text-emerald-400">R$ 35.000</strong></span>
-            <span class="px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300">2º Degrau: <strong id="cap-step2-label" class="text-sky-400">R$ 60.000</strong></span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-3.5">
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-zinc-300 font-medium">Rumo ao 1º Degrau (R$ 35.000)</span>
-              <span id="prog-step1-pct" class="font-mono font-bold text-emerald-400">0%</span>
-            </div>
-            <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
-              <div id="prog-step1-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="prog-step1-missing" class="text-[11px] text-zinc-400 mt-1.5">Faltam R$ 0,00 para atingir o 1º degrau.</p>
-          </div>
-
-          <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-3.5">
-            <div class="flex justify-between text-xs mb-1.5">
-              <span class="text-zinc-300 font-medium">Rumo ao 2º Degrau (Teto R$ 60.000)</span>
-              <span id="prog-step2-pct" class="font-mono font-bold text-sky-400">0%</span>
-            </div>
-            <div class="w-full h-2.5 bg-zinc-800 rounded-full overflow-hidden">
-              <div id="prog-step2-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
-            <p id="prog-step2-missing" class="text-[11px] text-zinc-400 mt-1.5">Faltam R$ 0,00 para atingir o 2º degrau.</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grid Detalhado: Contas, Alertas de Vazamento, A Receber e Cartões -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-
-        <!-- Coluna 1: Saldos por Conta & Contas Pendentes -->
-        <div class="space-y-5">
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-zinc-100 mb-3 flex items-center justify-between">
-              <span>Saldos por Conta</span>
-              <span class="text-xs font-normal text-zinc-400">Liquidez imediata</span>
-            </h3>
-            <div id="accounts-list" class="space-y-2.5"></div>
-          </div>
-
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-zinc-100 mb-3 flex items-center justify-between">
-              <span>Contas Fixas Pendentes</span>
-              <span id="pending-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400">0 itens</span>
-            </h3>
-            <div id="pending-bills-list" class="space-y-2"></div>
-          </div>
-        </div>
-
-        <!-- Coluna 2: Auditoria de Gastos Picados & Duplicidades -->
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-zinc-100">Auditoria de Ralos & Duplicidades</h3>
-              <p class="text-xs text-zinc-400">Gastos picados pagos e alertas de repetição</p>
-            </div>
-            <span id="teto-usage-badge" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-300 font-mono">Teto: R$ 3.000</span>
-          </div>
-
-          <!-- Box de Duplicidades -->
-          <div id="duplicates-box" class="hidden mb-4 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30">
-            <div class="flex items-center gap-2 text-rose-400 text-xs font-bold mb-1">
-              <span>⚠️ Lançamento Duplicado / Repetido Detectado</span>
-            </div>
-            <div id="duplicates-list" class="text-xs text-rose-200/90 space-y-1"></div>
-          </div>
-
-          <!-- Resumo de Teto Mensal -->
-          <div class="mb-4 p-3 rounded-xl bg-zinc-950 border border-zinc-800/80">
-            <div class="flex justify-between text-xs mb-1">
-              <span class="text-zinc-400">Gastos + Operação (Pagos)</span>
-              <span id="small-expenses-total" class="font-mono font-semibold text-amber-400">R$ 0,00</span>
-            </div>
-            <div class="flex justify-between text-xs">
-              <span class="text-zinc-400">Comprometimento Total (Pagos + Pendentes + Cartões)</span>
-              <span id="total-commitment" class="font-mono font-semibold text-rose-400">R$ 0,00</span>
-            </div>
-          </div>
-
-          <div class="text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Saídas Pagas (Exceto Transferências)</div>
-          <div id="paid-expenses-list" class="space-y-2 overflow-y-auto max-h-72 pr-1"></div>
-        </div>
-
-        <!-- Coluna 3: Operações a Receber & Cartões -->
-        <div class="space-y-5">
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-zinc-100 mb-3 flex items-center justify-between">
-              <span>Operações a Receber (Inv)</span>
-              <span id="inv-profit-badge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">+R$ 0,00 lucro</span>
-            </h3>
-            <div id="inv-list" class="space-y-2.5"></div>
-          </div>
-
-          <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5">
-            <h3 class="text-sm font-bold text-zinc-100 mb-3 flex items-center justify-between">
-              <span>Cartões de Crédito</span>
-              <span class="text-xs text-rose-400 font-medium">Reservar no fluxo</span>
-            </h3>
-            <div id="cards-list" class="space-y-2.5"></div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== ABA 2: DIÁRIO DE BORDO & LOTE ==================== -->
-    <section id="tab-logbook" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        <!-- Card 1: Lote Atual & Teto Operacional -->
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-zinc-100">Lote Atual & Teto Operacional</h2>
-              <p class="text-xs text-zinc-400">Controle de carga mínima para não perder tempo em operação picada</p>
-            </div>
-            <span id="lot-status-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              Compondo Lote
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Base Segurada (US$)</label>
-              <input type="number" id="inp-lot-base" step="50" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Complemento Buscado (US$)</label>
-              <input type="number" id="inp-lot-complement" step="50" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Piso Mínimo Viável (US$)</label>
-              <input type="number" id="inp-lot-floor" step="100" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-emerald-500" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Dia / Prazo de Subida</label>
-              <input type="text" id="inp-lot-deadline" oninput="saveLogbookState()" placeholder="Ex.: Terça-feira" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-xs text-zinc-400 mb-1">Status do Lote</label>
-              <select id="inp-lot-status" onchange="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500">
-                <option value="Buscando complemento para fechar piso">Buscando complemento para fechar piso</option>
-                <option value="Lote fechado — aguardando subida">Lote fechado — aguardando subida</option>
-                <option value="Mercadoria subiu — aguardando acerto">Mercadoria subiu — aguardando acerto</option>
-                <option value="Giro concluído — iniciando novo lote">Giro concluído — iniciando novo lote</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Resumo Visual do Lote -->
-          <div class="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800/80 flex items-center justify-between">
-            <div>
-              <span class="text-xs text-zinc-400 block">Total Projetado do Lote</span>
-              <span id="lot-total-display" class="text-lg font-extrabold font-mono text-emerald-400">US$ 2.050</span>
-            </div>
-            <div class="text-right">
-              <span class="text-xs text-zinc-400 block">Relação com o Piso</span>
-              <span id="lot-floor-diff" class="text-xs font-semibold text-emerald-400">+US$ 50 acima do piso</span>
-            </div>
-          </div>
-
-          <!-- Metas de Capital e Vendas -->
-          <div class="pt-2 border-t border-zinc-800/80 space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Parâmetros de Capital & Vendas</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label class="block text-xs text-zinc-400 mb-1">1º Degrau Capital (R$)</label>
-                <input type="number" id="inp-cap-step1" step="1000" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs text-zinc-400 mb-1">2º Degrau Capital (R$)</label>
-                <input type="number" id="inp-cap-step2" step="1000" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm font-mono text-zinc-100 focus:outline-none focus:border-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-xs text-zinc-400 mb-1">Meta Semanal (US$)</label>
-                <input type="text" id="inp-weekly-goal" oninput="saveLogbookState()" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-100 focus:outline-none focus:border-emerald-500" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card 2: Placar Comercial do Dia & Diário de Ocorrências -->
-        <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-zinc-100">Placar Comercial do Dia</h2>
-              <p class="text-xs text-zinc-400">Se contatos ativos = 0, faltou ação, não faltou sorte</p>
-            </div>
-            <button onclick="resetDailyScoreboard()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 transition">
-              Zerar Placar
-            </button>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-              <label class="block text-xs text-zinc-400 mb-1">Contatos Ativos Feitos</label>
-              <div class="flex items-center gap-2">
-                <input type="number" id="inp-score-contacts" min="0" oninput="saveLogbookState()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-base font-mono font-bold text-zinc-100" />
-                <button onclick="incrementField('inp-score-contacts', 1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">+1</button>
-              </div>
-            </div>
-
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-              <label class="block text-xs text-zinc-400 mb-1">Respostas / Negociações</label>
-              <div class="flex items-center gap-2">
-                <input type="number" id="inp-score-replies" min="0" oninput="saveLogbookState()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-base font-mono font-bold text-zinc-100" />
-                <button onclick="incrementField('inp-score-replies', 1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">+1</button>
-              </div>
-            </div>
-
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-              <label class="block text-xs text-zinc-400 mb-1">Pedidos Fechados Hoje</label>
-              <div class="flex items-center gap-2">
-                <input type="number" id="inp-score-deals" min="0" oninput="saveLogbookState()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-base font-mono font-bold text-zinc-100" />
-                <button onclick="incrementField('inp-score-deals', 1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm">+1</button>
-              </div>
-            </div>
-
-            <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3">
-              <label class="block text-xs text-zinc-400 mb-1">Valor Gerado Hoje (US$)</label>
-              <input type="number" id="inp-score-value" min="0" step="50" oninput="saveLogbookState()" class="w-full bg-zinc-900 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-base font-mono font-bold text-emerald-400" />
-            </div>
-          </div>
-
-          <!-- Anotações Rápidas -->
-          <div class="space-y-2 pt-2">
-            <label class="block text-xs font-semibold text-zinc-300">Anotações do Diário de Bordo / Ocorrências do Dia</label>
-            <textarea id="inp-daily-notes" rows="5" oninput="saveLogbookState()" placeholder="Ex.: Falei direto com o decisor, segurei US$ 1.250 e vou acionar fulano segunda às 9h para fechar os US$ 800 restantes..." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-200 focus:outline-none focus:border-emerald-500"></textarea>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==================== ABA 3: AGENDA COM ALARMES ==================== -->
-    <section id="tab-alarms" class="hidden space-y-6">
-
-      <!-- Painel Central do Timer Ativo -->
-      <div id="active-timer-card" class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-        <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-            <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="timer-status-label">Pronto para iniciar</span>
-          </div>
-          <h2 id="active-block-title" class="text-xl sm:text-2xl font-extrabold text-zinc-100">01. Checagem & Alvo do Dia</h2>
-          <p id="active-block-desc" class="text-sm text-zinc-400 max-w-2xl">Abra pendências, pedidos em aberto e defina o alvo comercial exato do dia em até 15 minutos.</p>
-        </div>
-
-        <div class="flex flex-col sm:flex-row items-center gap-4">
-          <div id="timer-display" class="text-5xl sm:text-6xl font-mono font-extrabold tracking-tight text-zinc-100 bg-zinc-950 border border-zinc-800 px-6 py-4 rounded-2xl">
-            15:00
-          </div>
-          <div class="flex sm:flex-col gap-2 w-full sm:w-auto">
-            <button id="btn-timer-toggle" onclick="toggleTimer()" class="flex-1 sm:w-36 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
-              Iniciar Bloco
-            </button>
-            <button onclick="resetCurrentTimer()" class="flex-1 sm:w-36 px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-medium text-xs transition">
-              Resetar Tempo
-            </button>
-            <button onclick="playAlarmSound()" class="flex-1 sm:w-36 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-400 font-medium text-xs transition">
-              Testar Alarme
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Grade de Blocos Configuráveis -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="blocks-grid"></div>
-    </section>
-
-    <!-- ==================== ABA 4: EXPORTAR CHECK-IN IA ==================== -->
-    <section id="tab-checkin" class="hidden space-y-5">
-      <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h2 class="text-base sm:text-lg font-bold text-zinc-100">Check-in Pronto para o Gemini</h2>
-            <p class="text-xs text-zinc-400">Texto atualizado automaticamente com seu caixa real do JSON, pendências, lote e placar do dia.</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="copyCheckinText(false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold transition shadow">
-              Copiar Check-in para o Gemini
-            </button>
-            <button onclick="copyCheckinText(true)" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-semibold transition">
-              Copiar Check-in + Resumo JSON
-            </button>
-          </div>
-        </div>
-
-        <textarea id="checkin-output" rows="18" readonly class="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-4 font-mono text-xs sm:text-sm text-zinc-200 leading-relaxed focus:outline-none"></textarea>
-      </div>
-    </section>
-
-  </main>
 
   <script>
-    // ==================== DADOS PADRÃO (BACKUP 12/12/2026) ====================
-    const DEFAULT_BACKUP_JSON = {
+    const INITIAL_DATA = {
       accounts: [
-        { id: "cash", name: "Dinheiro em Caixa", opening: 0, hidden: false, dot: "bg-emerald-500" },
-        { id: "caixa", name: "Caixa Econômica", opening: 0, hidden: false, dot: "bg-blue-600" },
-        { id: "nubank", name: "Nubank", opening: 0, hidden: false, dot: "bg-purple-600" },
-        { id: "c6", name: "C6 Bank", opening: 0, hidden: false, dot: "bg-slate-800" },
-        { id: "inter", name: "Inter", opening: 0, hidden: false, dot: "bg-orange-500" }
-      ],
-      cards: [
-        { id: "card_riachuelo", name: "Riachuelo", limit: 2020, bill: 1482.11, dueDay: 23 },
-        { id: "card_neon", name: "Neon", limit: 2137, bill: 205.9, dueDay: 21 },
-        { id: "card_htn", name: "HTN", limit: 850, bill: 35.7, dueDay: 25 },
-        { id: "card_pernambucana", name: "Pernambucana", limit: 108, bill: 0, dueDay: 26 }
+        { id: "cash", name: "Dinheiro em Caixa" },
+        { id: "caixa", name: "Caixa Econômica" },
+        { id: "nubank", name: "Nubank" },
+        { id: "c6", name: "C6 Bank" },
+        { id: "inter", name: "Inter" }
       ],
       txs: [
-        { id: "1797099544122_708", type: "expense", desc: "[Repetido] Pix enviado no valor de R$ 20,00, para Daniela Guapo, CPF **...", amount: 20, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797099544120_953", type: "expense", desc: "Pix enviado no valor de R$ 20,00, para Daniela Guapo, CPF **...", amount: 20, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797098212750", type: "expense", desc: "Laurentina", amount: 500, date: "2026-12-12", accountId: "c6", cat: "Investimento", status: "paid" },
-        { id: "1797098177521", type: "income", desc: "Ajuste de Saldo (C6 Bank)", amount: 500, date: "2026-12-12", accountId: "c6", cat: "Ajuste", status: "paid" },
-        { id: "1797098019306_1", type: "expense", desc: "Pix enviado no valor de R$ 4,50, para FARMACIA RAV LTDA", amount: 4.5, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797097136831_526", type: "expense", desc: "Pix enviado no valor de R$ 35,00, para DRIELLI BRUNA TURELLA", amount: 35, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797097086863_105", type: "expense", desc: "Pix enviado para 99PAY IP S.A. (99 Tecnologia)", amount: 7, date: "2026-12-12", accountId: "caixa", cat: "Operação", status: "paid" },
-        { id: "1797093728365_532", type: "expense", desc: "Pix enviado no valor de R$ 10,00, para LIANG GUOXIU PASTELARIA", amount: 10, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "tx_c788fe97-4bc", type: "expense", desc: "99 táxi", amount: 13, date: "2026-12-12", accountId: "cash", cat: "Gasto", status: "paid" },
-        { id: "tx_bc65c480-beb", type: "income", desc: "Caixa", amount: 3.5, date: "2026-12-12", accountId: "cash", cat: "Outras Receitas", status: "paid" },
-        { id: "1797085319328_554", type: "expense", desc: "Pix enviado no valor de R$ 60,00, para WILLIAN QUINAGLIA DO NASCIMENTO", amount: 60, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797084921971_123", type: "income", desc: "Pix recebido R$ 345,00 (Transferência entre contas)", amount: 345, date: "2026-12-12", accountId: "c6", cat: "Transferência", status: "paid" },
-        { id: "1797084921964_766", type: "expense", desc: "Pix enviado R$ 345,00 (Transferência entre contas)", amount: 345, date: "2026-12-12", accountId: "caixa", cat: "Transferência", status: "paid" },
-        { id: "1797079118629_453", type: "expense", desc: "Pix enviado no valor de R$ 16,94, para J D SUPERMERCADO", amount: 16.94, date: "2026-12-12", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "1797029811909_949", type: "expense", desc: "Pix enviado no valor de R$ 36,46, para FARMACIA RAV LTDA", amount: 36.46, date: "2026-12-11", accountId: "c6", cat: "Gasto", status: "paid" },
-        { id: "tx_b095d272-fe6", type: "expense", desc: "Netflix", amount: 72, date: "2026-12-30", dueDate: "2026-12-30", accountId: "c6", cat: "Assinaturas", status: "pending" },
-        { id: "tx_c6285cf9-f65", type: "expense", desc: "Globo play", amount: 25, date: "2026-12-30", dueDate: "2026-12-30", accountId: "c6", cat: "Assinaturas", status: "pending" },
-        { id: "tx_6bf1cda3-064", type: "expense", desc: "Aluguel", amount: 800, date: "2026-12-31", dueDate: "2026-12-31", accountId: "c6", cat: "Outros", status: "pending" },
-        { id: "tx_8dfc8134-fd7", type: "expense", desc: "Internet", amount: 100, date: "2026-12-31", dueDate: "2026-12-31", accountId: "c6", cat: "Outros", status: "pending" },
-        { id: "tx_812ec3df-a44", type: "expense", desc: "Conta telefônica", amount: 100, date: "2026-12-31", dueDate: "2026-12-31", accountId: "c6", cat: "Outros", status: "pending" },
-        { id: "tx_085c3606-8e6", type: "expense", desc: "Energia", amount: 200, date: "2026-12-31", dueDate: "2026-12-31", accountId: "c6", cat: "Outros", status: "pending" },
-        { id: "1797019859930", type: "expense", desc: "Fernanda Sorocaba", amount: 600, date: "2026-12-11", accountId: "c6", cat: "Investimento", status: "paid" },
-        { id: "1797019762863", type: "income", desc: "Ajuste de Saldo (C6 Bank)", amount: 600, date: "2026-12-11", accountId: "c6", cat: "Ajuste", status: "paid" },
-        { id: "1797018016418", type: "income", desc: "Ajuste de Saldo (Dinheiro em Caixa)", amount: 9.5, date: "2026-12-11", accountId: "cash", cat: "Ajuste", status: "paid" },
-        { id: "1797017999600", type: "income", desc: "Ajuste de Saldo (Inter)", amount: 7.25, date: "2026-12-11", accountId: "inter", cat: "Ajuste", status: "paid" },
-        { id: "1797017987486", type: "income", desc: "Ajuste de Saldo (C6 Bank)", amount: 76, date: "2026-12-11", accountId: "c6", cat: "Ajuste", status: "paid" },
-        { id: "1797017970886", type: "income", desc: "Ajuste de Saldo (Nubank)", amount: 3, date: "2026-12-11", accountId: "nubank", cat: "Ajuste", status: "paid" },
-        { id: "1797017834976", type: "income", desc: "Ajuste de Saldo (Caixa Econômica)", amount: 14796.85, date: "2026-12-11", accountId: "caixa", cat: "Ajuste", status: "paid" }
+        { type: "expense", desc: "[Repetido] Pix Daniela Guapo", amount: 20, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Pix Daniela Guapo", amount: 20, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Farmácia RAV", amount: 4.5, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Drielli Bruna", amount: 35, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "99PAY Operação", amount: 7, accountId: "caixa", cat: "Operação", status: "paid" },
+        { type: "expense", desc: "Pastelaria", amount: 10, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "99 táxi", amount: 13, accountId: "cash", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Willian Quinaglia", amount: 60, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "J D Supermercado", amount: 16.94, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Farmácia RAV", amount: 36.46, accountId: "c6", cat: "Gasto", status: "paid" },
+        { type: "expense", desc: "Netflix", amount: 72, accountId: "c6", cat: "Assinaturas", status: "pending" },
+        { type: "expense", desc: "Globoplay", amount: 25, accountId: "c6", cat: "Assinaturas", status: "pending" },
+        { type: "expense", desc: "Aluguel", amount: 800, accountId: "c6", cat: "Outros", status: "pending" },
+        { type: "expense", desc: "Internet", amount: 100, accountId: "c6", cat: "Outros", status: "pending" },
+        { type: "expense", desc: "Conta telefônica", amount: 100, accountId: "c6", cat: "Outros", status: "pending" },
+        { type: "expense", desc: "Energia", amount: 200, accountId: "c6", cat: "Outros", status: "pending" },
+        { type: "income", desc: "Ajuste Caixa Econômica", amount: 14796.85, accountId: "caixa", cat: "Ajuste", status: "paid" },
+        { type: "expense", desc: "Transferência C6", amount: 345, accountId: "caixa", cat: "Transferência", status: "paid" },
+        { type: "income", desc: "Pix C6", amount: 345, accountId: "c6", cat: "Transferência", status: "paid" },
+        { type: "income", desc: "Ajuste C6", amount: 676, accountId: "c6", cat: "Ajuste", status: "paid" },
+        { type: "income", desc: "Ajuste Cash", amount: 9.5, accountId: "cash", cat: "Ajuste", status: "paid" },
+        { type: "income", desc: "Ajuste Inter", amount: 7.25, accountId: "inter", cat: "Ajuste", status: "paid" },
+        { type: "income", desc: "Ajuste Nubank", amount: 3, accountId: "nubank", cat: "Ajuste", status: "paid" }
       ],
       inv: [
-        { id: "inv_1797098202063", txId: "1797098212750", nome: "Laurentina", capital: 500, margemPrevista: 180, aReceber: 680, status: "a receber" },
-        { id: "inv_1797019853671", txId: "1797019859930", nome: "Fernanda Sorocaba", capital: 600, margemPrevista: 150, aReceber: 750, status: "a receber" }
-      ],
-      profile: { name: "Meu Perfil", dataZero: "2026-12-11" },
-      teto: { limit: 3000, alertLimit: 1700 },
-      _savedAt: 1797099743930
+        { nome: "Laurentina", aReceber: 680 },
+        { nome: "Fernanda Sorocaba", aReceber: 750 }
+      ]
     };
 
-    const DEFAULT_LOGBOOK = {
-      lotBase: 1250,
-      lotComplement: 800,
-      lotFloor: 2000,
-      lotDeadline: "Terça-feira",
-      lotStatus: "Buscando complemento para fechar piso",
-      capStep1: 35000,
-      capStep2: 60000,
-      weeklyGoal: "US$ 5.000 a US$ 10.000/semana",
-      scoreContacts: 0,
-      scoreReplies: 0,
-      scoreDeals: 0,
-      scoreValue: 0,
-      dailyNotes: "Base de US$ 1.250 segurada. Foco em fechar ~US$ 800 de complemento para superar o piso de US$ 2.000 e subir na terça-feira. Abordagem direta e concisa com decisores."
-    };
+    let currentData = INITIAL_DATA;
+    let lastSummary = {};
 
-    const DEFAULT_BLOCKS = [
-      { id: 1, title: "01. Checagem & Alvo do Dia", minutes: 15, desc: "Revisar pendências, saldo pós-contas e definir quem acionar primeiro. Nada de enrolação.", goal: "1 meta clara anotada" },
-      { id: 2, title: "02. Prospecção Ativa I — Zero Espera", minutes: 60, desc: "Contato direto em alto astral e objetivo com decisores. Não esperar cliente ligar.", goal: "10 a 20 contatos ativos" },
-      { id: 3, title: "03. Pausa & Descompressão", minutes: 15, desc: "Levantar, beber água e desligar a tela até o alarme tocar para voltar.", goal: "Descanso real de 15 min" },
-      { id: 4, title: "04. Follow-up & Negociação", minutes: 60, desc: "Cobrar retorno de orçamentos, fechar complemento do lote e amarrar prazo/pagamento.", goal: "Avançar ou fechar pedidos" },
-      { id: 5, title: "05. Operação, Pedidos & Números", minutes: 45, desc: "Conferir carga, atualizar caixa/gastos do dia e cobrar valores a receber.", goal: "Caixa e pedidos em dia" },
-      { id: 6, title: "06. Fechamento do Dia & Corte", minutes: 20, desc: "Preencher placar do dia, gerar Check-in para a IA e encerrar expediente no alarme.", goal: "Placar salvo + corte total" }
-    ];
+    const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-    // ==================== ESTADO GLOBAL ====================
-    let backupData = null;
-    let logbookState = { ...DEFAULT_LOGBOOK };
-    let blocks = JSON.parse(JSON.stringify(DEFAULT_BLOCKS));
-    let activeBlockId = 1;
-    let remainingSeconds = blocks[0].minutes * 60;
-    let timerInterval = null;
-    let isTimerRunning = false;
-    let computedSummary = {};
+    function setRoutine() {
+      const now = new Date();
+      const day = now.getDay(); // 0=Dom, 6=Sáb
+      const isWeekend = (day === 0 || day === 6);
+      const badge = document.getElementById("routineBadge");
+      badge.textContent = isWeekend ? "Sáb/Dom — Descanso Livre" : "Seg–Sex — Modo Trabalho";
+      badge.className = "badge " + (isWeekend ? "rest" : "work");
+      document.getElementById("dateInfo").textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+    }
 
-    // ==================== INICIALIZAÇÃO ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedBackup = localStorage.getItem('db_backup_json');
-      const savedLogbook = localStorage.getItem('db_logbook_state');
-      const savedBlocks = localStorage.getItem('db_alarm_blocks');
-
-      if (savedBackup) {
-        try {
-          backupData = JSON.parse(savedBackup);
-        } catch (e) {
-          backupData = JSON.parse(JSON.stringify(DEFAULT_BACKUP_JSON));
-        }
-      } else {
-        backupData = JSON.parse(JSON.stringify(DEFAULT_BACKUP_JSON));
-      }
-
-      if (savedLogbook) {
-        try {
-          logbookState = { ...DEFAULT_LOGBOOK, ...JSON.parse(savedLogbook) };
-        } catch (e) {}
-      }
-
-      if (savedBlocks) {
-        try {
-          blocks = JSON.parse(savedBlocks);
-        } catch (e) {}
-      }
-
-      populateLogbookInputs();
-      renderAll();
-      selectBlock(1, false);
-    });
-
-    // ==================== PROCESSAMENTO DO JSON ====================
-    function analyzeBackup(data) {
-      const accounts = Array.isArray(data.accounts) ? data.accounts : [];
+    function compute(data) {
       const txs = Array.isArray(data.txs) ? data.txs : [];
-      const cards = Array.isArray(data.cards) ? data.cards : [];
       const inv = Array.isArray(data.inv) ? data.inv : [];
-      const teto = data.teto || { limit: 3000, alertLimit: 1700 };
 
-      // Calcular saldo por conta (apenas transações com status === 'paid')
-      const accountBalances = {};
-      accounts.forEach(acc => {
-        accountBalances[acc.id] = {
-          id: acc.id,
-          name: acc.name,
-          dot: acc.dot || 'bg-emerald-500',
-          balance: Number(acc.opening || 0)
-        };
+      let empresaSaldo = 0;
+      let empresaSaidas = 0;
+      const fixas = [];
+      const evitaveis = [];
+
+      for (const t of txs) {
+        if (t.status === "cancelled") continue;
+        const amt = Number(t.amount || 0);
+        if (t.accountId === "caixa") {
+          if (t.type === "income") empresaSaldo += amt;
+          if (t.type === "expense") {
+            empresaSaldo -= amt;
+            empresaSaidas += amt;
+          }
+        } else if (t.type === "expense") {
+          const isFixed = t.cat === "Assinaturas" || /aluguel|energia|internet|telef/i.test(t.desc || "");
+          if (isFixed) {
+            fixas.push({ desc: t.desc, amount: amt });
+          } else {
+            evitaveis.push({ desc: t.desc, amount: amt });
+          }
+        }
+      }
+
+      const totalReceber = inv.reduce((acc, item) => acc + Number(item.aReceber || 0), 0);
+      const totalFixas = fixas.reduce((acc, item) => acc + item.amount, 0);
+      const totalEvitaveis = evitaveis.reduce((acc, item) => acc + item.amount, 0);
+
+      lastSummary = { empresaSaldo, empresaSaidas, totalReceber, totalFixas, totalEvitaveis, fixas, evitaveis };
+
+      document.getElementById("kpiEmpresa").textContent = fmt(empresaSaldo);
+      document.getElementById("kpiReceber").textContent = fmt(totalReceber);
+      document.getElementById("kpiFixas").textContent = fmt(totalFixas);
+      document.getElementById("kpiEvitaveis").textContent = fmt(totalEvitaveis);
+
+      // Pizza
+      const slices = [
+        { label: "Empresa (Caixa)", val: Math.max(0, empresaSaldo), color: "#10b981" },
+        { label: "A Receber", val: Math.max(0, totalReceber), color: "#f59e0b" },
+        { label: "Contas Fixas", val: Math.max(0, totalFixas), color: "#a855f7" },
+        { label: "Gastos Evitáveis", val: Math.max(0, totalEvitaveis), color: "#ef4444" }
+      ];
+      const sumSlices = slices.reduce((a, b) => a + b.val, 0) || 1;
+      let accPct = 0;
+      const stops = slices.map((s) => {
+        const start = accPct;
+        const pct = (s.val / sumSlices) * 100;
+        accPct += pct;
+        return `${s.color} ${start.toFixed(1)}% ${accPct.toFixed(1)}%`;
       });
+      document.getElementById("pieChart").style.background = `conic-gradient(${stops.join(", ")})`;
+      document.getElementById("pieLegend").innerHTML = slices.map((s) =>
+        `<div><span class="dot" style="background:${s.color}"></span>${s.label}: <strong>${fmt(s.val)}</strong></div>`
+      ).join("");
 
-      let totalPaidExpenses = 0;
-      let totalSmallOrOperationalPaid = 0;
-      const pendingBills = [];
-      const paidExpenseList = [];
-      const duplicates = [];
-      const seenExpenseKeys = {};
+      // Barrinhas
+      const p35 = Math.min(100, Math.round((empresaSaldo / 35000) * 100));
+      const p60 = Math.min(100, Math.round((empresaSaldo / 60000) * 100));
+      const pEv = Math.min(100, Math.round((totalEvitaveis / 300) * 100));
+      document.getElementById("bar35k").style.width = p35 + "%";
+      document.getElementById("lbl35k").textContent = p35 + "%";
+      document.getElementById("bar60k").style.width = p60 + "%";
+      document.getElementById("lbl60k").textContent = p60 + "%";
+      document.getElementById("barEvit").style.width = pEv + "%";
+      document.getElementById("lblEvit").textContent = pEv + "%";
 
-      txs.forEach(tx => {
-        const amt = Number(tx.amount || 0);
-        const status = tx.status || 'paid';
+      // Listas
+      document.getElementById("listFixas").innerHTML = fixas.length
+        ? fixas.map((f) => `<li>${f.desc}: <strong>${fmt(f.amount)}</strong></li>`).join("")
+        : "<li>Nenhuma conta fixa lançada.</li>";
 
-        if (status === 'paid') {
-          if (accountBalances[tx.accountId]) {
-            if (tx.type === 'income') {
-              accountBalances[tx.accountId].balance += amt;
-            } else if (tx.type === 'expense') {
-              accountBalances[tx.accountId].balance -= amt;
-            }
-          }
-
-          if (tx.type === 'expense' && tx.cat !== 'Transferência') {
-            totalPaidExpenses += amt;
-            paidExpenseList.push(tx);
-
-            if (tx.cat === 'Gasto' || tx.cat === 'Operação') {
-              totalSmallOrOperationalPaid += amt;
-            }
-
-            // Detectar duplicidade por flag [Repetido] ou mesmo dia/valor/conta
-            const key = `${tx.date}_${amt}_${tx.accountId}`;
-            const isMarkedRepeat = (tx.desc || '').toLowerCase().includes('[repetido]');
-            if (isMarkedRepeat || seenExpenseKeys[key]) {
-              duplicates.push(tx);
-            }
-            seenExpenseKeys[key] = tx;
-          }
-        } else if (status === 'pending' && tx.type === 'expense') {
-          pendingBills.push(tx);
-        }
-      });
-
-      const netBalance = Object.values(accountBalances).reduce((acc, a) => acc + a.balance, 0);
-      const pendingTotal = pendingBills.reduce((acc, b) => acc + Number(b.amount || 0), 0);
-      const postBillsBalance = netBalance - pendingTotal;
-
-      // Operações / Investimentos a receber
-      const openInv = inv.filter(item => (item.status || '').toLowerCase() !== 'recebido');
-      const receivableTotal = openInv.reduce((acc, i) => acc + Number(i.aReceber || 0), 0);
-      const receivableCapital = openInv.reduce((acc, i) => acc + Number(i.capital || 0), 0);
-      const receivableProfit = openInv.reduce((acc, i) => acc + Number(i.margemPrevista || 0), 0);
-
-      // Cartões
-      const cardsTotal = cards.reduce((acc, c) => acc + Number(c.bill || 0), 0);
-
-      // Data de referência do backup
-      let backupDateLabel = 'Backup Carregado';
-      if (data._savedAt) {
-        const d = new Date(data._savedAt);
-        if (!isNaN(d.getTime())) {
-          backupDateLabel = `Base: ${d.toLocaleDateString('pt-BR')}`;
-        }
-      }
-
-      return {
-        accountBalances: Object.values(accountBalances),
-        netBalance,
-        pendingBills,
-        pendingTotal,
-        postBillsBalance,
-        openInv,
-        receivableTotal,
-        receivableCapital,
-        receivableProfit,
-        cards,
-        cardsTotal,
-        paidExpenseList,
-        totalPaidExpenses,
-        totalSmallOrOperationalPaid,
-        duplicates,
-        teto,
-        backupDateLabel
-      };
+      const evHtml = evitaveis.map((e) => `<li>${e.desc}: <strong>${fmt(e.amount)}</strong></li>`);
+      evHtml.push(`<li style="color:#93c5fd;margin-top:8px;">Empresa (sem vendas novas no mês ainda; saídas no Caixa: <strong>${fmt(empresaSaidas)}</strong>).</li>`);
+      document.getElementById("listEvitaveis").innerHTML = evHtml.join("");
     }
 
-    // ==================== RENDERIZAÇÃO DA INTERFACE ====================
-    function renderAll() {
-      computedSummary = analyzeBackup(backupData);
-      const s = computedSummary;
-
-      document.getElementById('backup-badge').textContent = s.backupDateLabel;
-
-      // KPIs
-      document.getElementById('kpi-net-balance').textContent = formatBRL(s.netBalance);
-      document.getElementById('kpi-pending').textContent = formatBRL(s.pendingTotal);
-      document.getElementById('kpi-post-bills').textContent = `Sobra pós-contas: ${formatBRL(s.postBillsBalance)}`;
-      document.getElementById('kpi-receivable').textContent = formatBRL(s.receivableTotal);
-      document.getElementById('kpi-receivable-sub').textContent = `Capital ${formatBRL(s.receivableCapital)} + Lucro ${formatBRL(s.receivableProfit)}`;
-      document.getElementById('kpi-cards').textContent = formatBRL(s.cardsTotal);
-
-      // Metas de Capital
-      const baseCap = Math.max(0, s.postBillsBalance);
-      const step1 = Number(logbookState.capStep1 || 35000);
-      const step2 = Number(logbookState.capStep2 || 60000);
-
-      document.getElementById('cap-base-label').textContent = formatBRL(s.postBillsBalance);
-      document.getElementById('cap-step1-label').textContent = formatBRL(step1);
-      document.getElementById('cap-step2-label').textContent = formatBRL(step2);
-
-      const pct1 = Math.min(100, (baseCap / step1) * 100);
-      const pct2 = Math.min(100, (baseCap / step2) * 100);
-
-      document.getElementById('prog-step1-pct').textContent = `${pct1.toFixed(1)}%`;
-      document.getElementById('prog-step1-bar').style.width = `${pct1}%`;
-      document.getElementById('prog-step1-missing').textContent = baseCap >= step1
-        ? '1º degrau atingido!'
-        : `Faltam ${formatBRL(step1 - baseCap)} para atingir o 1º degrau.`;
-
-      document.getElementById('prog-step2-pct').textContent = `${pct2.toFixed(1)}%`;
-      document.getElementById('prog-step2-bar').style.width = `${pct2}%`;
-      document.getElementById('prog-step2-missing').textContent = baseCap >= step2
-        ? '2º degrau atingido!'
-        : `Faltam ${formatBRL(step2 - baseCap)} para atingir o 2º degrau.`;
-
-      // Lista de Contas
-      const accContainer = document.getElementById('accounts-list');
-      accContainer.innerHTML = s.accountBalances.map(acc => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/80">
-          <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full ${acc.dot}"></span>
-            <span class="text-xs sm:text-sm font-medium text-zinc-200">${escapeHtml(acc.name)}</span>
-          </div>
-          <span class="font-mono text-xs sm:text-sm font-bold ${acc.balance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
-            ${formatBRL(acc.balance)}
-          </span>
-        </div>
-      `).join('');
-
-      // Contas Pendentes
-      document.getElementById('pending-count-badge').textContent = `${s.pendingBills.length} itens`;
-      const pendingContainer = document.getElementById('pending-bills-list');
-      if (s.pendingBills.length === 0) {
-        pendingContainer.innerHTML = `<p class="text-xs text-zinc-500">Nenhuma conta pendente registrada.</p>`;
-      } else {
-        pendingContainer.innerHTML = s.pendingBills.map(b => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/80">
-            <div>
-              <div class="text-xs font-semibold text-zinc-200">${escapeHtml(b.desc)}</div>
-              <div class="text-[11px] text-zinc-500">Venc.: ${formatDateBR(b.dueDate || b.date)} • ${escapeHtml(b.cat || 'Outros')}</div>
-            </div>
-            <span class="font-mono text-xs font-bold text-amber-400">${formatBRL(b.amount)}</span>
-          </div>
-        `).join('');
-      }
-
-      // Auditoria & Duplicidades
-      document.getElementById('teto-usage-badge').textContent = `Teto: ${formatBRL(s.teto.limit || 3000)}`;
-      document.getElementById('small-expenses-total').textContent = formatBRL(s.totalSmallOrOperationalPaid);
-      document.getElementById('total-commitment').textContent = formatBRL(s.totalPaidExpenses + s.pendingTotal + s.cardsTotal);
-
-      const dupBox = document.getElementById('duplicates-box');
-      const dupList = document.getElementById('duplicates-list');
-      if (s.duplicates.length > 0) {
-        dupBox.classList.remove('hidden');
-        dupList.innerHTML = s.duplicates.map(d => `
-          <div>• <strong>${formatBRL(d.amount)}</strong> em ${formatDateBR(d.date)} — ${escapeHtml(d.desc)}</div>
-        `).join('');
-      } else {
-        dupBox.classList.add('hidden');
-      }
-
-      const paidContainer = document.getElementById('paid-expenses-list');
-      paidContainer.innerHTML = s.paidExpenseList.map(tx => `
-        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/70">
-          <div class="min-w-0">
-            <div class="text-xs font-medium text-zinc-200 truncate" title="${escapeHtml(tx.desc)}">${escapeHtml(tx.desc)}</div>
-            <div class="text-[11px] text-zinc-500">${formatDateBR(tx.date)} • ${escapeHtml(tx.cat || 'Gasto')}</div>
-          </div>
-          <span class="font-mono text-xs font-semibold text-zinc-300 shrink-0">${formatBRL(tx.amount)}</span>
-        </div>
-      `).join('');
-
-      // Operações a Receber (Inv)
-      document.getElementById('inv-profit-badge').textContent = `+${formatBRL(s.receivableProfit)} lucro`;
-      const invContainer = document.getElementById('inv-list');
-      if (s.openInv.length === 0) {
-        invContainer.innerHTML = `<p class="text-xs text-zinc-500">Nenhuma operação a receber em aberto.</p>`;
-      } else {
-        invContainer.innerHTML = s.openInv.map(item => `
-          <div class="p-3 rounded-xl bg-zinc-950 border border-zinc-800/80 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="text-xs sm:text-sm font-bold text-zinc-100">${escapeHtml(item.nome)}</span>
-              <span class="font-mono text-xs sm:text-sm font-extrabold text-sky-400">${formatBRL(item.aReceber)}</span>
-            </div>
-            <div class="flex items-center justify-between text-[11px] text-zinc-400">
-              <span>Capital: ${formatBRL(item.capital)}</span>
-              <span class="text-emerald-400">Margem: +${formatBRL(item.margemPrevista)}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      // Cartões
-      const cardsContainer = document.getElementById('cards-list');
-      cardsContainer.innerHTML = s.cards.map(c => `
-        <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-950 border border-zinc-800/80">
-          <div>
-            <div class="text-xs sm:text-sm font-semibold text-zinc-200">${escapeHtml(c.name)}</div>
-            <div class="text-[11px] text-zinc-500">Vence dia ${c.dueDay} • Limite ${formatBRL(c.limit)}</div>
-          </div>
-          <span class="font-mono text-xs sm:text-sm font-bold ${Number(c.bill) > 0 ? 'text-rose-400' : 'text-zinc-500'}">
-            ${formatBRL(c.bill)}
-          </span>
-        </div>
-      `).join('');
-
-      updateLotSummary();
-      renderBlocksGrid();
-      generateCheckinText();
+    function togglePaste() {
+      const ta = document.getElementById("jsonPaste");
+      const btn = document.getElementById("applyPasteBtn");
+      const show = ta.style.display !== "block";
+      ta.style.display = show ? "block" : "none";
+      btn.style.display = show ? "inline-block" : "none";
     }
 
-    // ==================== DIÁRIO DE BORDO & LOTE ====================
-    function populateLogbookInputs() {
-      document.getElementById('inp-lot-base').value = logbookState.lotBase;
-      document.getElementById('inp-lot-complement').value = logbookState.lotComplement;
-      document.getElementById('inp-lot-floor').value = logbookState.lotFloor;
-      document.getElementById('inp-lot-deadline').value = logbookState.lotDeadline;
-      document.getElementById('inp-lot-status').value = logbookState.lotStatus;
-      document.getElementById('inp-cap-step1').value = logbookState.capStep1;
-      document.getElementById('inp-cap-step2').value = logbookState.capStep2;
-      document.getElementById('inp-weekly-goal').value = logbookState.weeklyGoal;
-      document.getElementById('inp-score-contacts').value = logbookState.scoreContacts;
-      document.getElementById('inp-score-replies').value = logbookState.scoreReplies;
-      document.getElementById('inp-score-deals').value = logbookState.scoreDeals;
-      document.getElementById('inp-score-value').value = logbookState.scoreValue;
-      document.getElementById('inp-daily-notes').value = logbookState.dailyNotes;
-    }
-
-    function saveLogbookState() {
-      logbookState = {
-        lotBase: Number(document.getElementById('inp-lot-base').value || 0),
-        lotComplement: Number(document.getElementById('inp-lot-complement').value || 0),
-        lotFloor: Number(document.getElementById('inp-lot-floor').value || 0),
-        lotDeadline: document.getElementById('inp-lot-deadline').value || '',
-        lotStatus: document.getElementById('inp-lot-status').value || '',
-        capStep1: Number(document.getElementById('inp-cap-step1').value || 35000),
-        capStep2: Number(document.getElementById('inp-cap-step2').value || 60000),
-        weeklyGoal: document.getElementById('inp-weekly-goal').value || '',
-        scoreContacts: Number(document.getElementById('inp-score-contacts').value || 0),
-        scoreReplies: Number(document.getElementById('inp-score-replies').value || 0),
-        scoreDeals: Number(document.getElementById('inp-score-deals').value || 0),
-        scoreValue: Number(document.getElementById('inp-score-value').value || 0),
-        dailyNotes: document.getElementById('inp-daily-notes').value || ''
-      };
-      localStorage.setItem('db_logbook_state', JSON.stringify(logbookState));
-      renderAll();
-    }
-
-    function updateLotSummary() {
-      const totalLot = logbookState.lotBase + logbookState.lotComplement;
-      const diff = totalLot - logbookState.lotFloor;
-      document.getElementById('lot-total-display').textContent = `US$ ${totalLot.toLocaleString('pt-BR')}`;
-      const diffEl = document.getElementById('lot-floor-diff');
-      if (diff >= 0) {
-        diffEl.textContent = `+US$ ${diff.toLocaleString('pt-BR')} acima do piso`;
-        diffEl.className = 'text-xs font-semibold text-emerald-400';
-      } else {
-        diffEl.textContent = `Faltam US$ ${Math.abs(diff).toLocaleString('pt-BR')} para o piso`;
-        diffEl.className = 'text-xs font-semibold text-amber-400';
-      }
-      document.getElementById('lot-status-pill').textContent = logbookState.lotDeadline || 'Em andamento';
-    }
-
-    function incrementField(id, step) {
-      const el = document.getElementById(id);
-      el.value = Number(el.value || 0) + step;
-      saveLogbookState();
-    }
-
-    function resetDailyScoreboard() {
-      document.getElementById('inp-score-contacts').value = 0;
-      document.getElementById('inp-score-replies').value = 0;
-      document.getElementById('inp-score-deals').value = 0;
-      document.getElementById('inp-score-value').value = 0;
-      saveLogbookState();
-      showToast('Placar do dia zerado.');
-    }
-
-    // ==================== AGENDA COM ALARMES ====================
-    function renderBlocksGrid() {
-      const grid = document.getElementById('blocks-grid');
-      grid.innerHTML = blocks.map(b => {
-        const isSelected = b.id === activeBlockId;
-        return `
-          <div class="bg-zinc-900/90 border ${isSelected ? 'border-emerald-500/60 ring-1 ring-emerald-500/30' : 'border-zinc-800'} rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold ${isSelected ? 'text-emerald-400' : 'text-zinc-200'}">${escapeHtml(b.title)}</span>
-                <div class="flex items-center gap-1">
-                  <input type="number" min="1" max="180" value="${b.minutes}" onchange="updateBlockMinutes(${b.id}, this.value)" class="w-14 bg-zinc-950 border border-zinc-800 rounded-lg px-2 py-1 text-xs font-mono text-center text-zinc-100" />
-                  <span class="text-[11px] text-zinc-500">min</span>
-                </div>
-              </div>
-              <p class="text-xs text-zinc-400 leading-relaxed">${escapeHtml(b.desc)}</p>
-            </div>
-            <div class="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
-              <span class="text-[11px] text-zinc-400">Meta: <strong class="text-zinc-200">${escapeHtml(b.goal)}</strong></span>
-              <button onclick="selectBlock(${b.id}, true)" class="px-3 py-1.5 rounded-lg ${isSelected ? 'bg-emerald-600 text-white' : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'} text-xs font-semibold transition">
-                ${isSelected ? 'Selecionado' : 'Usar Bloco'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateBlockMinutes(id, val) {
-      const mins = Math.max(1, Math.min(180, Number(val || 15)));
-      const blk = blocks.find(b => b.id === id);
-      if (blk) {
-        blk.minutes = mins;
-        localStorage.setItem('db_alarm_blocks', JSON.stringify(blocks));
-        if (id === activeBlockId && !isTimerRunning) {
-          remainingSeconds = mins * 60;
-          updateTimerDisplay();
-        }
-      }
-    }
-
-    function selectBlock(id, autoScroll) {
-      stopTimer();
-      activeBlockId = id;
-      const blk = blocks.find(b => b.id === id) || blocks[0];
-      remainingSeconds = blk.minutes * 60;
-      document.getElementById('active-block-title').textContent = blk.title;
-      document.getElementById('active-block-desc').textContent = blk.desc;
-      document.getElementById('active-timer-card').classList.remove('alarm-ringing');
-      document.getElementById('timer-status-label').textContent = 'Pronto para iniciar';
-      document.getElementById('timer-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400';
-      document.getElementById('btn-timer-toggle').textContent = 'Iniciar Bloco';
-      updateTimerDisplay();
-      renderBlocksGrid();
-      if (autoScroll) {
-        document.getElementById('active-timer-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    }
-
-    function toggleTimer() {
-      if (isTimerRunning) {
-        stopTimer();
-        document.getElementById('timer-status-label').textContent = 'Pausado';
-        document.getElementById('timer-status-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
-        document.getElementById('btn-timer-toggle').textContent = 'Retomar Bloco';
-      } else {
-        if (remainingSeconds <= 0) {
-          const blk = blocks.find(b => b.id === activeBlockId) || blocks[0];
-          remainingSeconds = blk.minutes * 60;
-        }
-        isTimerRunning = true;
-        document.getElementById('active-timer-card').classList.remove('alarm-ringing');
-        document.getElementById('timer-status-label').textContent = 'Bloco em andamento — Foco total';
-        document.getElementById('timer-status-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
-        document.getElementById('btn-timer-toggle').textContent = 'Pausar';
-        document.getElementById('nav-timer-pill').classList.remove('hidden');
-
-        timerInterval = setInterval(() => {
-          remainingSeconds--;
-          updateTimerDisplay();
-          if (remainingSeconds <= 0) {
-            stopTimer();
-            remainingSeconds = 0;
-            updateTimerDisplay();
-            triggerBlockAlarm();
-          }
-        }, 1000);
-      }
-    }
-
-    function stopTimer() {
-      isTimerRunning = false;
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function resetCurrentTimer() {
-      stopTimer();
-      const blk = blocks.find(b => b.id === activeBlockId) || blocks[0];
-      remainingSeconds = blk.minutes * 60;
-      document.getElementById('active-timer-card').classList.remove('alarm-ringing');
-      document.getElementById('timer-status-label').textContent = 'Resetado';
-      document.getElementById('btn-timer-toggle').textContent = 'Iniciar Bloco';
-      document.getElementById('nav-timer-pill').classList.add('hidden');
-      updateTimerDisplay();
-    }
-
-    function updateTimerDisplay() {
-      const m = Math.floor(remainingSeconds / 60);
-      const s = remainingSeconds % 60;
-      const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-      document.getElementById('timer-display').textContent = formatted;
-      document.getElementById('nav-timer-pill').textContent = formatted;
-    }
-
-    function triggerBlockAlarm() {
-      const blk = blocks.find(b => b.id === activeBlockId) || blocks[0];
-      document.getElementById('active-timer-card').classList.add('alarm-ringing');
-      document.getElementById('timer-status-label').textContent = 'TEMPO ESGOTADO — PARE O BLOCO!';
-      document.getElementById('timer-status-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
-      document.getElementById('btn-timer-toggle').textContent = 'Reiniciar Bloco';
-      playAlarmSound();
-      showToast(`Alarme: "${blk.title}" encerrado! Mude de bloco.`, true);
-    }
-
-    function playAlarmSound() {
+    function applyPastedJson() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const notes = [880, 1108.73, 1318.51];
-        notes.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
-          gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.18 + 0.35);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + idx * 0.18);
-          osc.stop(ctx.currentTime + idx * 0.18 + 0.36);
-        });
-      } catch (e) {}
-    }
-
-    // ==================== GERADOR DE CHECK-IN PARA A IA ====================
-    function generateCheckinText() {
-      const s = computedSummary;
-      const accountsLine = s.accountBalances
-        .map(a => `${a.name}: ${formatBRL(a.balance)}`)
-        .join(' | ');
-
-      const invLine = s.openInv.length > 0
-        ? s.openInv.map(i => `${i.nome} (${formatBRL(i.aReceber)})`).join(', ')
-        : 'Nenhum valor em aberto';
-
-      const cardsLine = s.cards.filter(c => Number(c.bill) > 0)
-        .map(c => `${c.name}: ${formatBRL(c.bill)} (dia ${c.dueDay})`)
-        .join(' | ') || 'Nenhuma fatura em aberto';
-
-      const dupWarning = s.duplicates.length > 0
-        ? `ALERTA DE DUPLICIDADE: ${s.duplicates.map(d => `${formatBRL(d.amount)} (${d.desc})`).join('; ')}`
-        : 'Sem lançamentos duplicados detectados.';
-
-      const totalLot = logbookState.lotBase + logbookState.lotComplement;
-
-      const text = `CHECK-IN DE OPERAÇÃO — DIÁRIO DE BORDO (${s.backupDateLabel})
-• Foco & Disciplina: controle rigoroso com alarmes de início/corte, prospecção ativa sem esperar cliente ligar e freio em gastos picados.
-• Ambiente: mercado cinza / paralelo (caixa vivo, giro rápido, prevenção a travamentos e sem dependência de crédito tradicional).
-• Caixa Real (${s.backupDateLabel}):
-  - Saldo líquido realizado: ${formatBRL(s.netBalance)} (${accountsLine})
-  - Contas fixas pendentes: ${formatBRL(s.pendingTotal)} | Sobra líquida pós-contas: ${formatBRL(s.postBillsBalance)}
-  - A receber em operações (Inv): ${formatBRL(s.receivableTotal)} (${invLine})
-  - Faturas de cartão (reservar no fluxo): ${formatBRL(s.cardsTotal)} (${cardsLine})
-  - Gastos/Operação pagos no período: ${formatBRL(s.totalSmallOrOperationalPaid)} | ${dupWarning}
-• Lote & Teto Operacional:
-  - Base segurada: US$ ${logbookState.lotBase.toLocaleString('pt-BR')} + Complemento buscado: US$ ${logbookState.lotComplement.toLocaleString('pt-BR')} = Total US$ ${totalLot.toLocaleString('pt-BR')} (Piso mínimo: US$ ${logbookState.lotFloor.toLocaleString('pt-BR')})
-  - Prazo/Status: ${logbookState.lotDeadline} — ${logbookState.lotStatus}
-• Metas de Capital & Vendas:
-  - 1º degrau: ${formatBRL(logbookState.capStep1)} -> 2º degrau: ${formatBRL(logbookState.capStep2)}
-  - Meta semanal de vendas: ${logbookState.weeklyGoal}
-• Placar Comercial de Hoje:
-  - Contatos ativos: ${logbookState.scoreContacts} | Respostas: ${logbookState.scoreReplies} | Pedidos fechados: ${logbookState.scoreDeals} | Valor gerado hoje: US$ ${logbookState.scoreValue.toLocaleString('pt-BR')}
-• Diário / Ocorrências: ${logbookState.dailyNotes.trim() || 'Sem observações adicionais.'}`;
-
-      document.getElementById('checkin-output').value = text;
-      return text;
-    }
-
-    function copyCheckinText(includeCompactJson) {
-      let content = generateCheckinText();
-      if (includeCompactJson) {
-        const compactPayload = {
-          resumoCaixa: {
-            saldoRealizado: Number(computedSummary.netBalance.toFixed(2)),
-            contasPendentes: Number(computedSummary.pendingTotal.toFixed(2)),
-            sobraPosContas: Number(computedSummary.postBillsBalance.toFixed(2)),
-            aReceber: Number(computedSummary.receivableTotal.toFixed(2)),
-            faturasCartao: Number(computedSummary.cardsTotal.toFixed(2)),
-            gastosPicadosPagos: Number(computedSummary.totalSmallOrOperationalPaid.toFixed(2)),
-            duplicidades: computedSummary.duplicates.map(d => ({ desc: d.desc, amount: d.amount, date: d.date }))
-          },
-          diarioDeBordo: logbookState
-        };
-        content += `\n\n--- RESUMO ESTRUTURADO JSON ---\n${JSON.stringify(compactPayload, null, 2)}`;
+        currentData = JSON.parse(document.getElementById("jsonPaste").value);
+        compute(currentData);
+        document.getElementById("statusMsg").textContent = "JSON aplicado com sucesso!";
+      } catch (e) {
+        document.getElementById("statusMsg").textContent = "JSON inválido. Confira o formato.";
       }
-
-      const tempArea = document.createElement('textarea');
-      tempArea.value = content;
-      document.body.appendChild(tempArea);
-      tempArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempArea);
-
-      showToast(includeCompactJson ? 'Check-in + Resumo JSON copiados!' : 'Check-in copiado! Cole direto no Gemini.');
     }
 
-    // ==================== IMPORTAÇÃO / EXPORTAÇÃO DE ARQUIVOS ====================
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
+    document.getElementById("fileInput").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = () => {
         try {
-          const parsed = JSON.parse(e.target.result);
-          applyNewBackup(parsed, `Arquivo "${file.name}" importado com sucesso!`);
+          currentData = JSON.parse(reader.result);
+          compute(currentData);
+          document.getElementById("statusMsg").textContent = "Arquivo carregado: " + file.name;
         } catch (err) {
-          showToast('Erro ao ler arquivo JSON. Verifique a estrutura.', true);
+          document.getElementById("statusMsg").textContent = "Erro ao ler o arquivo JSON.";
         }
       };
       reader.readAsText(file);
-      event.target.value = '';
+    });
+
+    function buildCheckinText() {
+      const s = lastSummary;
+      return [
+        "CHECK-IN — CAIXA EMPRESA & GASTOS PESSOAIS",
+        `- Empresa (Caixa Econômica): ${fmt(s.empresaSaldo)} (saídas no caixa: ${fmt(s.empresaSaidas)}; sem vendas novas no mês ainda).`,
+        `- A receber: ${fmt(s.totalReceber)}.`,
+        `- Contas fixas pessoais: ${fmt(s.totalFixas)}.`,
+        `- Gastos evitáveis pessoais: ${fmt(s.totalEvitaveis)}.`,
+        "- Metas: R$ 35 mil -> R$ 60 mil | Rotina: Seg–Sex trabalho; Sáb–Dom descanso livre."
+      ].join("\n");
     }
 
-    function openJsonModal() {
-      document.getElementById('json-paste-area').value = '';
-      document.getElementById('json-modal').classList.remove('hidden');
-    }
-
-    function closeJsonModal() {
-      document.getElementById('json-modal').classList.add('hidden');
-    }
-
-    function processPastedJson() {
-      const raw = document.getElementById('json-paste-area').value.trim();
-      if (!raw) {
-        showToast('Cole o conteúdo JSON antes de processar.', true);
-        return;
-      }
+    async function openGeminiWithCheckin() {
+      const text = buildCheckinText();
       try {
-        const parsed = JSON.parse(raw);
-        applyNewBackup(parsed, 'Backup JSON colado e atualizado!');
-        closeJsonModal();
-      } catch (err) {
-        showToast('JSON inválido. Confira se copiou o texto completo.', true);
+        await navigator.clipboard.writeText(text);
+        document.getElementById("statusMsg").textContent = "Check-in copiado! Abrindo Gemini...";
+      } catch (_) {
+        document.getElementById("statusMsg").textContent = "Abrindo Gemini — cole o check-in lá.";
       }
+      window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
     }
 
-    function applyNewBackup(parsed, successMsg) {
-      if (!parsed || typeof parsed !== 'object') {
-        showToast('Formato JSON não reconhecido.', true);
-        return;
-      }
-      backupData = parsed;
-      localStorage.setItem('db_backup_json', JSON.stringify(backupData));
-      renderAll();
-      showToast(successMsg);
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
-    function loadDefaultSample(notify) {
-      backupData = JSON.parse(JSON.stringify(DEFAULT_BACKUP_JSON));
-      localStorage.setItem('db_backup_json', JSON.stringify(backupData));
-      renderAll();
-      if (notify) showToast('Dados do backup de 12/12/2026 carregados.');
-    }
-
-    function exportConsolidatedJson() {
-      const consolidated = {
-        ...backupData,
-        diarioDeBordo: logbookState,
-        agendaBlocos: blocks,
-        exportedAt: new Date().toISOString()
-      };
-      const blob = new Blob([JSON.stringify(consolidated, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `diario_de_bordo_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Backup consolidado exportado!');
-    }
-
-    // ==================== NAVEGAÇÃO & UTILITÁRIOS ====================
-    function switchTab(tabName) {
-      ['overview', 'logbook', 'alarms', 'checkin'].forEach(name => {
-        const section = document.getElementById(`tab-${name}`);
-        const btn = document.getElementById(`tab-btn-${name}`);
-        if (name === tabName) {
-          section.classList.remove('hidden');
-          btn.classList.remove('border-transparent', 'text-zinc-400');
-          btn.classList.add('border-emerald-500', 'text-emerald-400', 'font-semibold');
-        } else {
-          section.classList.add('hidden');
-          btn.classList.add('border-transparent', 'text-zinc-400');
-          btn.classList.remove('border-emerald-500', 'text-emerald-400', 'font-semibold');
-        }
-      });
-      if (tabName === 'checkin') {
-        generateCheckinText();
-      }
-    }
-
-    function formatBRL(value) {
-      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function formatDateBR(dateStr) {
-      if (!dateStr) return '—';
-      const parts = String(dateStr).split('T')[0].split('-');
-      if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      return dateStr;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    let toastTimeout = null;
-    function showToast(msg, isWarning = false) {
-      const toast = document.getElementById('toast');
-      const dot = document.getElementById('toast-dot');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.className = `fixed bottom-4 right-4 z-50 max-w-sm bg-zinc-900 border ${isWarning ? 'border-amber-500/50' : 'border-emerald-500/40'} text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3`;
-      dot.className = `w-2.5 h-2.5 rounded-full ${isWarning ? 'bg-amber-400' : 'bg-emerald-400'} shrink-0`;
-      toast.classList.remove('hidden');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3500);
-    }
+    setRoutine();
+    compute(currentData);
   </script>
 </body>
 </html>
