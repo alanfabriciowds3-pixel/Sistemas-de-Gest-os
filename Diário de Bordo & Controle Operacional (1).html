@@ -2,8 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diário de Bordo — Real Data</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B0E14">
+<title>Diário de Bordo</title>
 <style>
 :root {
   --bg: #0B0E14; --card: #151A24; --border: #232A3B; --text: #F8FAFC; --muted: #94A3B8;
@@ -11,7 +12,7 @@
   --green: #10B981; --red: #EF4444; --orange: #F59E0B; --blue: #3B82F6;
 }
 * { box-sizing: border-box; font-family: -apple-system, system-ui, "Segoe UI", sans-serif; }
-body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px; -webkit-font-smoothing: antialiased; min-height: 100vh; padding-bottom: 40px;}
 .app { max-width: 440px; margin: 0 auto; display: grid; gap: 14px; }
 
 /* Header & Toggle */
@@ -19,12 +20,11 @@ body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px;
 .title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
 .subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .header-actions { display: flex; gap: 8px; }
-.icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; font-size: 16px; transition: 0.2s; }
+.icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; width: 40px; height: 40px; display: grid; place-items: center; cursor: pointer; font-size: 18px; transition: 0.2s; }
 .icon-btn:hover { background: var(--border); }
-.icon-btn.sync { background: var(--purple); border-color: var(--purple); color: white; }
 
 .segmented { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 30px; padding: 4px; position: relative; }
-.segmented button { flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 26px; transition: all 0.3s ease; position: relative; z-index: 1; }
+.segmented button { flex: 1; padding: 10px; border: none; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; border-radius: 26px; transition: all 0.3s ease; position: relative; z-index: 1; }
 .segmented button.active { color: white; }
 .segmented::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); background: var(--purple); border-radius: 26px; transition: transform 0.3s ease; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3); }
 .segmented.is-pj::before { transform: translateX(100%); }
@@ -72,21 +72,21 @@ body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px;
 details { border-bottom: 1px solid var(--border); padding: 12px 0; }
 details:last-child { border-bottom: none; padding-bottom: 0; }
 details:first-child { padding-top: 0; }
-summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--text); outline: none; }
+summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; list-style: none; font-size: 13px; font-weight: 700; color: var(--text); outline: none; padding: 8px 0;}
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "▼"; font-size: 9px; color: var(--muted); transition: transform 0.2s; }
 details[open] summary::after { transform: rotate(180deg); }
 .details-content { padding-top: 12px; display: grid; gap: 10px; }
 
 /* Itens do Extrato */
-.ext-item { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px dashed #232A3B; }
+.ext-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #232A3B; }
 .ext-item:last-child { border-bottom: none; }
 .ext-left { display: flex; align-items: center; gap: 10px; }
-.ext-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; }
+.ext-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; }
 .ext-info { display: flex; flex-direction: column; gap: 2px; }
-.ext-name { font-size: 12px; font-weight: 700; color: var(--text); }
-.ext-desc { font-size: 10px; color: var(--muted); }
-.ext-val { font-size: 12px; font-weight: 800; }
+.ext-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.ext-desc { font-size: 11px; color: var(--muted); }
+.ext-val { font-size: 13px; font-weight: 800; }
 .ext-val.red { color: var(--red); }
 .ext-val.green { color: var(--green); }
 .ext-val.orange { color: var(--orange); }
@@ -113,10 +113,10 @@ details[open] summary::after { transform: rotate(180deg); }
 .bg-red { background: rgba(239, 68, 68, 0.15); color: var(--red); }
 .bg-green { background: rgba(16, 185, 129, 0.15); color: var(--green); }
 .bg-blue { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
-.bg-muted { background: rgba(148, 163, 184, 0.15); color: var(--muted); }
 </style>
 </head>
 <body>
+
 <div class="app">
 
   <div class="header">
@@ -125,10 +125,9 @@ details[open] summary::after { transform: rotate(180deg); }
       <div class="subtitle" id="date-header">Carregando...</div>
     </div>
     <div class="header-actions">
+      <!-- O segredo para o celular: input file escondido, acionado pelo botão -->
       <input type="file" id="fileInput" accept=".json" style="display: none;" />
-      <!-- BOTÃO DE SINCRONIZAR COM GOOGLE DRIVE -->
-      <button class="icon-btn sync" id="syncBtn" onclick="syncGoogleDrive()" title="Sincronizar arquivo do Google Drive">🔄</button>
-      <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON manualmente">⬆️</button>
+      <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON">⬆️</button>
       <button class="icon-btn" onclick="exportJson()" title="Exportar JSON">⬇️</button>
     </div>
   </div>
@@ -209,15 +208,15 @@ details[open] summary::after { transform: rotate(180deg); }
     <div class="card">
       <h2 class="sec-title">Extratos</h2>
       <details>
-        <summary>Movimentação Efetivada (Saídas/Entradas)</summary>
+        <summary>Movimentação Efetivada</summary>
         <div class="details-content" id="extrato-pf"></div>
       </details>
       <details>
-        <summary>Próximas Contas (Agenda Futura)</summary>
+        <summary>Próximas Contas (Agenda)</summary>
         <div class="details-content" id="extrato-pendentes"></div>
       </details>
       <details>
-        <summary>Investimentos a Receber (Laurentina / Fernanda)</summary>
+        <summary>Investimentos a Receber</summary>
         <div class="details-content" id="extrato-inv"></div>
       </details>
     </div>
@@ -233,7 +232,6 @@ details[open] summary::after { transform: rotate(180deg); }
       <div class="hero-pred" id="pj-meta-txt">Faltam R$ 0,00 para a Meta 1</div>
     </div>
 
-    <!-- Resumo de Entradas e Saídas PJ -->
     <div class="card">
       <h2 class="sec-title">Resumo do Mês</h2>
       <div class="summary-grid">
@@ -275,11 +273,11 @@ details[open] summary::after { transform: rotate(180deg); }
     <div class="card">
       <h2 class="sec-title">Movimentação PJ</h2>
       <details>
-        <summary>Extrato de Saídas (Efetivadas)</summary>
+        <summary>Extrato de Saídas</summary>
         <div class="details-content" id="extrato-pj"></div>
       </details>
       <details>
-        <summary>Próximas Contas PJ (Agenda)</summary>
+        <summary>Próximas Contas PJ</summary>
         <div class="details-content" id="extrato-pj-pendentes"></div>
       </details>
     </div>
@@ -294,88 +292,7 @@ details[open] summary::after { transform: rotate(180deg); }
 
   document.getElementById('date-header').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 
-  // ==========================================
-  // SISTEMA DE SINCRONIZAÇÃO COM GOOGLE DRIVE
-  // ==========================================
-  
-  // Configuração do IndexedDB para salvar a permissão da pasta
-  let db;
-  const request = indexedDB.open("DiarioBordoDB", 1);
-  request.onupgradeneeded = e => { db = e.target.result; db.createObjectStore("handles"); };
-  request.onsuccess = e => { db = e.target.result; };
-
-  async function getStoredHandle() {
-    return new Promise((resolve) => {
-      if (!db) return resolve(null);
-      const tx = db.transaction("handles", "readonly");
-      const store = tx.objectStore("handles");
-      const req = store.get("gdrive_file");
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => resolve(null);
-    });
-  }
-
-  async function saveHandle(handle) {
-    return new Promise((resolve) => {
-      if (!db) return resolve();
-      const tx = db.transaction("handles", "readwrite");
-      const store = tx.objectStore("handles");
-      store.put(handle, "gdrive_file");
-      tx.oncomplete = () => resolve();
-    });
-  }
-
-  async function syncGoogleDrive() {
-    if (!window.showOpenFilePicker) {
-      alert("Seu navegador não suporta a sincronização direta. Use o botão de Importar (⬆️).");
-      return;
-    }
-
-    try {
-      let handle = await getStoredHandle();
-
-      // Se ainda não tem um arquivo vinculado, pede para o usuário escolher
-      if (!handle) {
-        const handles = await window.showOpenFilePicker({
-          types: [{ description: 'Backup JSON', accept: {'application/json': ['.json']} }],
-          multiple: false
-        });
-        handle = handles[0];
-        await saveHandle(handle);
-      }
-
-      // Verifica se ainda temos permissão para ler o arquivo
-      const permission = await handle.queryPermission({ mode: 'read' });
-      if (permission !== 'granted') {
-        const req = await handle.requestPermission({ mode: 'read' });
-        if (req !== 'granted') {
-          alert("Permissão de leitura negada.");
-          return;
-        }
-      }
-
-      // Lê o arquivo
-      const file = await handle.getFile();
-      const text = await file.text();
-      appData = JSON.parse(text);
-      
-      localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
-      atualizarInterface();
-      
-      // Feedback visual no botão
-      const btn = document.getElementById('syncBtn');
-      btn.textContent = "✅";
-      setTimeout(() => btn.textContent = "🔄", 2000);
-
-    } catch (err) {
-      console.error(err);
-      if (err.name !== 'AbortError') alert("Erro ao sincronizar. Tente importar manualmente.");
-    }
-  }
-
-  // ==========================================
-  // IMPORTAÇÃO MANUAL (MANTIDA COMO BACKUP)
-  // ==========================================
+  // IMPORTAÇÃO MANUAL (A salvação do celular)
   document.getElementById('fileInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -385,7 +302,15 @@ details[open] summary::after { transform: rotate(180deg); }
         appData = JSON.parse(event.target.result);
         localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
         atualizarInterface();
-        alert("Backup importado com sucesso!");
+        // Aviso rápido em vez de alert chato
+        const header = document.getElementById('date-header');
+        const oldText = header.textContent;
+        header.textContent = "✅ JSON Atualizado!";
+        header.style.color = "var(--green)";
+        setTimeout(() => {
+          header.textContent = oldText;
+          header.style.color = "var(--muted)";
+        }, 3000);
       } catch (err) {
         alert("Erro ao ler o arquivo JSON.");
       }
@@ -394,7 +319,7 @@ details[open] summary::after { transform: rotate(180deg); }
   });
 
   function exportJson() {
-    if (!appData) return alert("Nenhum dado carregado para exportar.");
+    if (!appData) return alert("Nenhum dado carregado.");
     const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -404,9 +329,6 @@ details[open] summary::after { transform: rotate(180deg); }
     URL.revokeObjectURL(url);
   }
 
-  // ==========================================
-  // LÓGICA DE INTERFACE E MATEMÁTICA
-  // ==========================================
   function switchTab(tab) {
     const container = document.getElementById('segmented');
     const buttons = container.querySelectorAll('button');
@@ -430,23 +352,9 @@ details[open] summary::after { transform: rotate(180deg); }
     
     const currentMonth = new Date().toISOString().slice(0, 7);
 
-    let saldoPF = 0;
-    let saldoPJ = 0;
-    let prolaboreUsado = 0;
-    let gastosEvitaveis = 0;
-    let fixasPendentes = 0;
-    let cartoesTotal = 0;
-    
-    // PJ KPIs
-    let pjEntradas = 0;
-    let pjSaidas = 0;
-    let pjProlabore = 0;
-
-    let listPF = [];
-    let listPendentesPF = [];
-    let listPJ = [];
-    let listPJ_pendentes = [];
-    let listInvestimento = [];
+    let saldoPF = 0, saldoPJ = 0, prolaboreUsado = 0, gastosEvitaveis = 0, fixasPendentes = 0, cartoesTotal = 0;
+    let pjEntradas = 0, pjSaidas = 0, pjProlabore = 0;
+    let listPF = [], listPendentesPF = [], listPJ = [], listPJ_pendentes = [], listInvestimento = [];
 
     txs.forEach(t => {
       const amt = Number(t.amount);
@@ -455,12 +363,8 @@ details[open] summary::after { transform: rotate(180deg); }
       const inMonth = t.date.startsWith(currentMonth);
 
       if (t.status === "paid") {
-        if (isPJ) {
-          if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt;
-        }
-        if (isPF) {
-          if (t.type === "income") saldoPF += amt; else saldoPF -= amt;
-        }
+        if (isPJ) { if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt; }
+        if (isPF) { if (t.type === "income") saldoPF += amt; else saldoPF -= amt; }
       }
 
       if (inMonth) {
@@ -476,7 +380,6 @@ details[open] summary::after { transform: rotate(180deg); }
             }
           }
         }
-
         if (isPJ) {
           if (t.status === "pending") {
             listPJ_pendentes.push(t);
@@ -540,12 +443,7 @@ details[open] summary::after { transform: rotate(180deg); }
     if (totalPie > 0) {
       const pF = (fixasPendentes / totalPie) * 100;
       const pE = (gastosEvitaveis / totalPie) * 100;
-      
-      document.getElementById('pf-donut').style.background = `conic-gradient(
-        var(--purple) 0% ${pF}%, 
-        var(--red) ${pF}% ${pF+pE}%, 
-        var(--orange) ${pF+pE}% 100%
-      )`;
+      document.getElementById('pf-donut').style.background = `conic-gradient(var(--purple) 0% ${pF}%, var(--red) ${pF}% ${pF+pE}%, var(--orange) ${pF+pE}% 100%)`;
       document.getElementById('pf-legend').innerHTML = `
         <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
         <div class="leg-item"><span class="leg-name"><span class="dot bg-red"></span>Evitáveis</span><span class="leg-val">${fmt(gastosEvitaveis)}</span></div>
@@ -630,11 +528,7 @@ details[open] summary::after { transform: rotate(180deg); }
     if (totalPiePJ > 0) {
       const pS = (pjSaidas / totalPiePJ) * 100;
       const pP = (pjProlabore / totalPiePJ) * 100;
-      
-      document.getElementById('pj-donut').style.background = `conic-gradient(
-        var(--blue) 0% ${pS}%, 
-        var(--purple) ${pS}% 100%
-      )`;
+      document.getElementById('pj-donut').style.background = `conic-gradient(var(--blue) 0% ${pS}%, var(--purple) ${pS}% 100%)`;
       document.getElementById('pj-legend').innerHTML = `
         <div class="leg-item"><span class="leg-name"><span class="dot bg-blue"></span>Operação / Custos</span><span class="leg-val">${fmt(pjSaidas)}</span></div>
         <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Pró-labore</span><span class="leg-val">${fmt(pjProlabore)}</span></div>
@@ -666,14 +560,12 @@ details[open] summary::after { transform: rotate(180deg); }
         <span class="ext-val orange">− ${fmt(t.amount)}</span>
       </div>
     `).join('') || '<p class="ext-desc">Nenhuma conta futura pendente.</p>';
-
   }
 
-  // Inicializa
   if (appData) {
     atualizarInterface();
   } else {
-    document.getElementById('date-header').textContent = "Aguardando importação...";
+    document.getElementById('date-header').textContent = "Aguardando JSON...";
   }
 </script>
 </body>
