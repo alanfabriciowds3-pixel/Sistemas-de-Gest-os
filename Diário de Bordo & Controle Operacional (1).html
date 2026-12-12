@@ -21,6 +21,7 @@ body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px;
 .header-actions { display: flex; gap: 8px; }
 .icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 10px; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; font-size: 16px; transition: 0.2s; }
 .icon-btn:hover { background: var(--border); }
+.icon-btn.sync { background: var(--purple); border-color: var(--purple); color: white; }
 
 .segmented { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 30px; padding: 4px; position: relative; }
 .segmented button { flex: 1; padding: 8px; border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 26px; transition: all 0.3s ease; position: relative; z-index: 1; }
@@ -125,7 +126,9 @@ details[open] summary::after { transform: rotate(180deg); }
     </div>
     <div class="header-actions">
       <input type="file" id="fileInput" accept=".json" style="display: none;" />
-      <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON">⬆️</button>
+      <!-- BOTÃO DE SINCRONIZAR COM GOOGLE DRIVE -->
+      <button class="icon-btn sync" id="syncBtn" onclick="syncGoogleDrive()" title="Sincronizar arquivo do Google Drive">🔄</button>
+      <button class="icon-btn" onclick="document.getElementById('fileInput').click()" title="Importar JSON manualmente">⬆️</button>
       <button class="icon-btn" onclick="exportJson()" title="Exportar JSON">⬇️</button>
     </div>
   </div>
@@ -214,7 +217,7 @@ details[open] summary::after { transform: rotate(180deg); }
         <div class="details-content" id="extrato-pendentes"></div>
       </details>
       <details>
-        <summary>Empréstimos a Receber (Laurentina / Fernanda)</summary>
+        <summary>Investimentos a Receber (Laurentina / Fernanda)</summary>
         <div class="details-content" id="extrato-inv"></div>
       </details>
     </div>
@@ -291,20 +294,88 @@ details[open] summary::after { transform: rotate(180deg); }
 
   document.getElementById('date-header').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 
-  function switchTab(tab) {
-    const container = document.getElementById('segmented');
-    const buttons = container.querySelectorAll('button');
-    if (tab === 'pf') {
-      container.classList.remove('is-pj');
-      buttons[0].classList.add('active'); buttons[1].classList.remove('active');
-      document.getElementById('tab-pf').classList.add('active'); document.getElementById('tab-pj').classList.remove('active');
-    } else {
-      container.classList.add('is-pj');
-      buttons[1].classList.add('active'); buttons[0].classList.remove('active');
-      document.getElementById('tab-pj').classList.add('active'); document.getElementById('tab-pf').classList.remove('active');
+  // ==========================================
+  // SISTEMA DE SINCRONIZAÇÃO COM GOOGLE DRIVE
+  // ==========================================
+  
+  // Configuração do IndexedDB para salvar a permissão da pasta
+  let db;
+  const request = indexedDB.open("DiarioBordoDB", 1);
+  request.onupgradeneeded = e => { db = e.target.result; db.createObjectStore("handles"); };
+  request.onsuccess = e => { db = e.target.result; };
+
+  async function getStoredHandle() {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      const tx = db.transaction("handles", "readonly");
+      const store = tx.objectStore("handles");
+      const req = store.get("gdrive_file");
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function saveHandle(handle) {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      const tx = db.transaction("handles", "readwrite");
+      const store = tx.objectStore("handles");
+      store.put(handle, "gdrive_file");
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  async function syncGoogleDrive() {
+    if (!window.showOpenFilePicker) {
+      alert("Seu navegador não suporta a sincronização direta. Use o botão de Importar (⬆️).");
+      return;
+    }
+
+    try {
+      let handle = await getStoredHandle();
+
+      // Se ainda não tem um arquivo vinculado, pede para o usuário escolher
+      if (!handle) {
+        const handles = await window.showOpenFilePicker({
+          types: [{ description: 'Backup JSON', accept: {'application/json': ['.json']} }],
+          multiple: false
+        });
+        handle = handles[0];
+        await saveHandle(handle);
+      }
+
+      // Verifica se ainda temos permissão para ler o arquivo
+      const permission = await handle.queryPermission({ mode: 'read' });
+      if (permission !== 'granted') {
+        const req = await handle.requestPermission({ mode: 'read' });
+        if (req !== 'granted') {
+          alert("Permissão de leitura negada.");
+          return;
+        }
+      }
+
+      // Lê o arquivo
+      const file = await handle.getFile();
+      const text = await file.text();
+      appData = JSON.parse(text);
+      
+      localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
+      atualizarInterface();
+      
+      // Feedback visual no botão
+      const btn = document.getElementById('syncBtn');
+      btn.textContent = "✅";
+      setTimeout(() => btn.textContent = "🔄", 2000);
+
+    } catch (err) {
+      console.error(err);
+      if (err.name !== 'AbortError') alert("Erro ao sincronizar. Tente importar manualmente.");
     }
   }
 
+  // ==========================================
+  // IMPORTAÇÃO MANUAL (MANTIDA COMO BACKUP)
+  // ==========================================
   document.getElementById('fileInput').addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (!file) return;
@@ -331,6 +402,23 @@ details[open] summary::after { transform: rotate(180deg); }
     a.download = `backup_gestao_${new Date().toISOString().slice(0,10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  // ==========================================
+  // LÓGICA DE INTERFACE E MATEMÁTICA
+  // ==========================================
+  function switchTab(tab) {
+    const container = document.getElementById('segmented');
+    const buttons = container.querySelectorAll('button');
+    if (tab === 'pf') {
+      container.classList.remove('is-pj');
+      buttons[0].classList.add('active'); buttons[1].classList.remove('active');
+      document.getElementById('tab-pf').classList.add('active'); document.getElementById('tab-pj').classList.remove('active');
+    } else {
+      container.classList.add('is-pj');
+      buttons[1].classList.add('active'); buttons[0].classList.remove('active');
+      document.getElementById('tab-pj').classList.add('active'); document.getElementById('tab-pf').classList.remove('active');
+    }
   }
 
   function atualizarInterface() {
@@ -360,14 +448,12 @@ details[open] summary::after { transform: rotate(180deg); }
     let listPJ_pendentes = [];
     let listInvestimento = [];
 
-    // 1. Processar Transações
     txs.forEach(t => {
       const amt = Number(t.amount);
       const isPJ = pjAcc.includes(t.accountId);
       const isPF = pfAcc.includes(t.accountId);
       const inMonth = t.date.startsWith(currentMonth);
 
-      // Saldos Reais (Apenas status "paid")
       if (t.status === "paid") {
         if (isPJ) {
           if (t.type === "income") saldoPJ += amt; else saldoPJ -= amt;
@@ -377,7 +463,6 @@ details[open] summary::after { transform: rotate(180deg); }
         }
       }
 
-      // Filtros do Mês para KPIs e Listas
       if (inMonth) {
         if (isPF) {
           if (t.status === "pending") {
@@ -407,17 +492,13 @@ details[open] summary::after { transform: rotate(180deg); }
       }
     });
 
-    // 2. Cartões
     const cartoes = appData.cards || [];
     cartoes.forEach(c => { if (c.bill > 0) cartoesTotal += Number(c.bill); });
 
-    // 3. Empréstimos Pessoais (inv)
     const inv = appData.inv || [];
 
-    // ============ PREENCHER PF ============
+    // PREENCHER PF
     const tetoProlabore = 3000;
-    
-    // A Receber da PJ = O que falta para completar o teto
     const faltaReceberPJ = Math.max(0, tetoProlabore - prolaboreUsado);
 
     document.getElementById('pf-saldo').textContent = fmt(saldoPF);
@@ -430,7 +511,6 @@ details[open] summary::after { transform: rotate(180deg); }
 
     document.getElementById('pf-pagar').textContent = fmt(fixasPendentes + cartoesTotal);
 
-    // Barras PF (Pró-labore com Alerta e Excesso)
     const alertaProlabore = appData.teto && appData.teto.alertLimit ? appData.teto.alertLimit : 1700;
     const pctAlerta = (alertaProlabore / tetoProlabore) * 100;
     document.getElementById('pf-alerta-line').style.left = `${pctAlerta}%`;
@@ -456,7 +536,6 @@ details[open] summary::after { transform: rotate(180deg); }
     document.getElementById('pf-evit-gasto').textContent = fmt(gastosEvitaveis);
     document.getElementById('pf-evit-falta').textContent = fmt(Math.max(0, 300 - gastosEvitaveis));
 
-    // Donut PF (Fixas, Investimento, Evitáveis)
     const totalPie = fixasPendentes + gastosEvitaveis + listInvestimento.reduce((a,b)=>a+b.amount,0);
     if (totalPie > 0) {
       const pF = (fixasPendentes / totalPie) * 100;
@@ -474,7 +553,6 @@ details[open] summary::after { transform: rotate(180deg); }
       `;
     }
 
-    // Cartões PF
     if (cartoes.length > 0) {
       document.getElementById('cartoes-container').style.display = 'block';
       document.getElementById('cartoes-list').innerHTML = cartoes.map(c => {
@@ -490,7 +568,6 @@ details[open] summary::after { transform: rotate(180deg); }
       }).join('');
     }
 
-    // Listas PF
     document.getElementById('extrato-pf').innerHTML = listPF.slice(0, 20).map(t => `
       <div class="ext-item">
         <div class="ext-left">
@@ -520,7 +597,7 @@ details[open] summary::after { transform: rotate(180deg); }
     document.getElementById('extrato-inv').innerHTML = inv.map(i => `
       <div class="ext-item">
         <div class="ext-left">
-          <div class="ext-icon bg-orange">🤝</div>
+          <div class="ext-icon bg-orange">📦</div>
           <div class="ext-info">
             <span class="ext-name">${i.nome}</span>
             <span class="ext-desc">Capital ${fmt(i.capital)} · Margem ${fmt(i.margemPrevista)}</span>
@@ -528,10 +605,9 @@ details[open] summary::after { transform: rotate(180deg); }
         </div>
         <span class="ext-val green">+ ${fmt(i.aReceber)}</span>
       </div>
-    `).join('') || '<p class="ext-desc">Nenhum valor a receber.</p>';
+    `).join('') || '<p class="ext-desc">Nenhum investimento a receber.</p>';
 
-
-    // ============ PREENCHER PJ ============
+    // PREENCHER PJ
     document.getElementById('pj-saldo').textContent = fmt(saldoPJ);
     const faltaM1 = Math.max(0, 35000 - saldoPJ);
     document.getElementById('pj-meta-txt').textContent = `Faltam ${fmt(faltaM1)} para a Meta 1`;
@@ -544,14 +620,12 @@ details[open] summary::after { transform: rotate(180deg); }
     document.getElementById('pj-m2-txt').textContent = `${Math.round(pM2)}%`;
     document.getElementById('pj-m2-bar').style.width = `${pM2}%`;
 
-    // Resumo PJ
     document.getElementById('pj-entradas').textContent = fmt(pjEntradas);
     document.getElementById('pj-saidas').textContent = fmt(pjSaidas);
     document.getElementById('pj-prolabore-pago').textContent = fmt(pjProlabore);
     const resultadoLiquido = pjEntradas - pjSaidas - pjProlabore;
     document.getElementById('pj-resultado').textContent = fmt(resultadoLiquido);
 
-    // Donut PJ
     const totalPiePJ = pjSaidas + pjProlabore;
     if (totalPiePJ > 0) {
       const pS = (pjSaidas / totalPiePJ) * 100;
@@ -567,7 +641,6 @@ details[open] summary::after { transform: rotate(180deg); }
       `;
     }
 
-    // Listas PJ
     document.getElementById('extrato-pj').innerHTML = listPJ.filter(t => t.type === 'expense').map(t => `
       <div class="ext-item">
         <div class="ext-left">
@@ -596,6 +669,7 @@ details[open] summary::after { transform: rotate(180deg); }
 
   }
 
+  // Inicializa
   if (appData) {
     atualizarInterface();
   } else {
