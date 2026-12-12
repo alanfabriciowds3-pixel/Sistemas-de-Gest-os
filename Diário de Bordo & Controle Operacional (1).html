@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Diário de Bordo — Funcional</title>
+<title>Diário de Bordo — Real Data</title>
 <style>
 :root {
   --bg: #0B0E14; --card: #151A24; --border: #232A3B; --text: #F8FAFC; --muted: #94A3B8;
@@ -55,6 +55,7 @@ body { margin: 0; background: var(--bg); color: var(--text); padding: 16px 14px;
 .bar-fill { height: 100%; border-radius: 999px; }
 .alert-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red); z-index: 2; opacity: 0.8; }
 .bar-foot { font-size: 11px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; font-weight: 600; }
+.text-red { color: var(--red) !important; }
 
 /* Donut */
 .donut-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -88,6 +89,14 @@ details[open] summary::after { transform: rotate(180deg); }
 .ext-val.red { color: var(--red); }
 .ext-val.green { color: var(--green); }
 .ext-val.orange { color: var(--orange); }
+
+/* Cards de Resumo PJ */
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.summary-box { background: #0B0E14; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+.summary-box .lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+.summary-box .val { font-size: 16px; font-weight: 800; margin-top: 4px; }
+.summary-box .val.green { color: var(--green); }
+.summary-box .val.red { color: var(--red); }
 
 /* Cartões de Crédito */
 .card-item { margin-bottom: 12px; }
@@ -137,8 +146,8 @@ details[open] summary::after { transform: rotate(180deg); }
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="ext-icon bg-green">↓</div>
           <div style="display:flex; flex-direction:column;">
-            <span style="font-size:11px; color:var(--muted);">A Receber (Empréstimos)</span>
-            <span style="font-size:14px; font-weight:800; color:var(--green);" id="pf-receber">R$ 0</span>
+            <span style="font-size:11px; color:var(--muted);">A Receber da PJ</span>
+            <span style="font-size:14px; font-weight:800; color:var(--green);" id="pf-receber-pj">R$ 0</span>
           </div>
         </div>
         <div style="display:flex; align-items:center; gap:10px;">
@@ -163,7 +172,7 @@ details[open] summary::after { transform: rotate(180deg); }
           <div class="bar-fill bg-green" id="pf-prolabore-bar" style="width: 0%"></div>
         </div>
         <div class="bar-foot">
-          <span>Gasto: <strong id="pf-prolabore-gasto">R$ 0</strong></span>
+          <span>Recebido: <strong id="pf-prolabore-gasto">R$ 0</strong></span>
           <span>Falta: <strong id="pf-prolabore-falta">R$ 3.000</strong></span>
         </div>
       </div>
@@ -205,7 +214,7 @@ details[open] summary::after { transform: rotate(180deg); }
         <div class="details-content" id="extrato-pendentes"></div>
       </details>
       <details>
-        <summary>Empréstimos a Receber</summary>
+        <summary>Empréstimos a Receber (Laurentina / Fernanda)</summary>
         <div class="details-content" id="extrato-inv"></div>
       </details>
     </div>
@@ -219,6 +228,34 @@ details[open] summary::after { transform: rotate(180deg); }
       <div class="hero-lbl">Capital de Giro (Caixa Econômica)</div>
       <div class="hero-val" id="pj-saldo">R$ 0,00</div>
       <div class="hero-pred" id="pj-meta-txt">Faltam R$ 0,00 para a Meta 1</div>
+    </div>
+
+    <!-- Resumo de Entradas e Saídas PJ -->
+    <div class="card">
+      <h2 class="sec-title">Resumo do Mês</h2>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <div class="lbl">Entradas</div>
+          <div class="val green" id="pj-entradas">R$ 0</div>
+        </div>
+        <div class="summary-box">
+          <div class="lbl">Saídas (Operação)</div>
+          <div class="val red" id="pj-saidas">R$ 0</div>
+        </div>
+        <div class="summary-box">
+          <div class="lbl">Pró-labore Pago</div>
+          <div class="val red" id="pj-prolabore-pago">R$ 0</div>
+        </div>
+        <div class="summary-box">
+          <div class="lbl">Resultado Líquido</div>
+          <div class="val green" id="pj-resultado">R$ 0</div>
+        </div>
+      </div>
+      
+      <div class="donut-wrap" style="margin-top: 10px;">
+        <div class="donut" id="pj-donut" style="background: var(--border)"></div>
+        <div class="legend" id="pj-legend"></div>
+      </div>
     </div>
 
     <div class="card bars-card">
@@ -312,6 +349,11 @@ details[open] summary::after { transform: rotate(180deg); }
     let fixasPendentes = 0;
     let cartoesTotal = 0;
     
+    // PJ KPIs
+    let pjEntradas = 0;
+    let pjSaidas = 0;
+    let pjProlabore = 0;
+
     let listPF = [];
     let listPendentesPF = [];
     let listPJ = [];
@@ -354,9 +396,11 @@ details[open] summary::after { transform: rotate(180deg); }
           if (t.status === "pending") {
             listPJ_pendentes.push(t);
           } else {
+            listPJ.push(t);
+            if (t.type === "income") pjEntradas += amt;
             if (t.type === "expense") {
-              listPJ.push(t);
-              if (t.cat === "Transferência") prolaboreUsado += amt;
+              if (t.cat === "Transferência") { prolaboreUsado += amt; pjProlabore += amt; }
+              else { pjSaidas += amt; }
             }
           }
         }
@@ -367,35 +411,45 @@ details[open] summary::after { transform: rotate(180deg); }
     const cartoes = appData.cards || [];
     cartoes.forEach(c => { if (c.bill > 0) cartoesTotal += Number(c.bill); });
 
-    // 3. Empréstimos Pessoais (inv do JSON movido para PF)
+    // 3. Empréstimos Pessoais (inv)
     const inv = appData.inv || [];
-    let aReceber = 0;
-    inv.forEach(i => { if (i.status === "a receber") aReceber += Number(i.aReceber); });
 
     // ============ PREENCHER PF ============
-    document.getElementById('pf-saldo').textContent = fmt(saldoPF);
+    const tetoProlabore = 3000;
     
-    const projecao = saldoPF + aReceber - fixasPendentes - cartoesTotal;
+    // A Receber da PJ = O que falta para completar o teto
+    const faltaReceberPJ = Math.max(0, tetoProlabore - prolaboreUsado);
+
+    document.getElementById('pf-saldo').textContent = fmt(saldoPF);
+    document.getElementById('pf-receber-pj').textContent = fmt(faltaReceberPJ);
+    
+    const projecao = saldoPF + faltaReceberPJ - fixasPendentes - cartoesTotal;
     const projEl = document.getElementById('pf-projecao');
     projEl.textContent = `Projeção c/ futuras: ${fmt(projecao)}`;
     projEl.className = `hero-pred ${projecao >= 0 ? 'green' : 'red'}`;
 
-    document.getElementById('pf-receber').textContent = fmt(aReceber);
     document.getElementById('pf-pagar').textContent = fmt(fixasPendentes + cartoesTotal);
 
-    // Barras PF (Pró-labore com Linha de Alerta Flutuante)
-    const tetoProlabore = 3000;
+    // Barras PF (Pró-labore com Alerta e Excesso)
     const alertaProlabore = appData.teto && appData.teto.alertLimit ? appData.teto.alertLimit : 1700;
-    
-    // Calcula a porcentagem da linha vermelha (Ex: 1700 / 3000 = 56.6%)
     const pctAlerta = (alertaProlabore / tetoProlabore) * 100;
     document.getElementById('pf-alerta-line').style.left = `${pctAlerta}%`;
-    document.getElementById('pf-prolabore-alerta-txt').textContent = `Alerta em ${fmt(alertaProlabore)}`;
+    document.getElementById('pf-prolabore-alerta-txt').textContent = `Alerta: ${fmt(alertaProlabore)}`;
 
     const pPro = Math.min(100, (prolaboreUsado / tetoProlabore) * 100);
-    document.getElementById('pf-prolabore-bar').style.width = `${pPro}%`;
-    document.getElementById('pf-prolabore-gasto').textContent = fmt(prolaboreUsado);
-    document.getElementById('pf-prolabore-falta').textContent = fmt(Math.max(0, tetoProlabore - prolaboreUsado));
+    const proBar = document.getElementById('pf-prolabore-bar');
+    const proGasto = document.getElementById('pf-prolabore-gasto');
+    
+    proBar.style.width = `${pPro}%`;
+    proGasto.textContent = fmt(prolaboreUsado);
+
+    if (prolaboreUsado > tetoProlabore) {
+      proBar.className = "bar-fill bg-red";
+      proGasto.className = "text-red";
+      proGasto.textContent = `${fmt(prolaboreUsado)} (+${fmt(prolaboreUsado - tetoProlabore)} acima)`;
+    }
+
+    document.getElementById('pf-prolabore-falta').textContent = fmt(faltaReceberPJ);
 
     const pEvit = Math.min(100, (gastosEvitaveis / 300) * 100);
     document.getElementById('pf-evit-bar').style.width = `${pEvit}%`;
@@ -414,13 +468,13 @@ details[open] summary::after { transform: rotate(180deg); }
         var(--orange) ${pF+pE}% 100%
       )`;
       document.getElementById('pf-legend').innerHTML = `
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas (Pendentes)</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Fixas</span><span class="leg-val">${fmt(fixasPendentes)}</span></div>
         <div class="leg-item"><span class="leg-name"><span class="dot bg-red"></span>Evitáveis</span><span class="leg-val">${fmt(gastosEvitaveis)}</span></div>
-        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento (Saiu do bolso)</span><span class="leg-val">${fmt(listInvestimento.reduce((a,b)=>a+b.amount,0))}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-orange"></span>Investimento</span><span class="leg-val">${fmt(listInvestimento.reduce((a,b)=>a+b.amount,0))}</span></div>
       `;
     }
 
-    // Cartões
+    // Cartões PF
     if (cartoes.length > 0) {
       document.getElementById('cartoes-container').style.display = 'block';
       document.getElementById('cartoes-list').innerHTML = cartoes.map(c => {
@@ -463,7 +517,6 @@ details[open] summary::after { transform: rotate(180deg); }
       </div>
     `).join('') || '<p class="ext-desc">Nenhuma conta futura pendente.</p>';
 
-    // Empréstimos (A Receber PF)
     document.getElementById('extrato-inv').innerHTML = inv.map(i => `
       <div class="ext-item">
         <div class="ext-left">
@@ -476,6 +529,7 @@ details[open] summary::after { transform: rotate(180deg); }
         <span class="ext-val green">+ ${fmt(i.aReceber)}</span>
       </div>
     `).join('') || '<p class="ext-desc">Nenhum valor a receber.</p>';
+
 
     // ============ PREENCHER PJ ============
     document.getElementById('pj-saldo').textContent = fmt(saldoPJ);
@@ -490,8 +544,31 @@ details[open] summary::after { transform: rotate(180deg); }
     document.getElementById('pj-m2-txt').textContent = `${Math.round(pM2)}%`;
     document.getElementById('pj-m2-bar').style.width = `${pM2}%`;
 
+    // Resumo PJ
+    document.getElementById('pj-entradas').textContent = fmt(pjEntradas);
+    document.getElementById('pj-saidas').textContent = fmt(pjSaidas);
+    document.getElementById('pj-prolabore-pago').textContent = fmt(pjProlabore);
+    const resultadoLiquido = pjEntradas - pjSaidas - pjProlabore;
+    document.getElementById('pj-resultado').textContent = fmt(resultadoLiquido);
+
+    // Donut PJ
+    const totalPiePJ = pjSaidas + pjProlabore;
+    if (totalPiePJ > 0) {
+      const pS = (pjSaidas / totalPiePJ) * 100;
+      const pP = (pjProlabore / totalPiePJ) * 100;
+      
+      document.getElementById('pj-donut').style.background = `conic-gradient(
+        var(--blue) 0% ${pS}%, 
+        var(--purple) ${pS}% 100%
+      )`;
+      document.getElementById('pj-legend').innerHTML = `
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-blue"></span>Operação / Custos</span><span class="leg-val">${fmt(pjSaidas)}</span></div>
+        <div class="leg-item"><span class="leg-name"><span class="dot bg-purple"></span>Pró-labore</span><span class="leg-val">${fmt(pjProlabore)}</span></div>
+      `;
+    }
+
     // Listas PJ
-    document.getElementById('extrato-pj').innerHTML = listPJ.map(t => `
+    document.getElementById('extrato-pj').innerHTML = listPJ.filter(t => t.type === 'expense').map(t => `
       <div class="ext-item">
         <div class="ext-left">
           <div class="ext-icon ${t.cat === 'Transferência' ? 'bg-purple' : 'bg-blue'}">${t.cat === 'Transferência' ? '💸' : '⚙️'}</div>
