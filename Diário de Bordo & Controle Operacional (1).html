@@ -1,350 +1,491 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0f17" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Diário de Bordo — Caixa & Rotina</title>
-  <style>
-    :root {
-      --bg: #0b0f17;
-      --card: #131a26;
-      --border: #232f44;
-      --text: #eef2f7;
-      --muted: #94a3b8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --purple: #a855f7;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    h1 { margin: 0; font-size: 1.2rem; }
-    h2 { margin: 0 0 10px 0; font-size: 1rem; color: var(--muted); }
-    .badge { padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
-    .work { background: rgba(59,130,246,.18); color: #93c5fd; border: 1px solid rgba(59,130,246,.4); }
-    .rest { background: rgba(16,185,129,.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,.4); }
-    button {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      padding: 9px 12px; border-radius: 10px; font-weight: 600; cursor: pointer;
-    }
-    button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    button.green { background: var(--green); border-color: var(--green); color: #06281e; }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .kpi { background: #0d131d; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
-    .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
-    .kpi .val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
-    .pie-box { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .pie {
-      width: 140px; height: 140px; border-radius: 50%; flex-shrink: 0;
-      background: conic-gradient(var(--green) 0% 70%, var(--amber) 70% 80%, var(--purple) 80% 90%, var(--red) 90% 100%);
-      position: relative;
-    }
-    .pie::after {
-      content: ""; position: absolute; inset: 34px; border-radius: 50%; background: var(--card);
-    }
-    .legend { display: grid; gap: 6px; font-size: 0.85rem; }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-    .bar-item { margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 5px; }
-    .bar-track { height: 14px; background: #0d131d; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
-    ul { margin: 6px 0 0 18px; padding: 0; font-size: 0.88rem; }
-    li { margin-bottom: 4px; }
-    textarea {
-      width: 100%; min-height: 90px; background: #0d131d; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 0.85rem;
-      display: none; margin-top: 10px;
-    }
-    .status { font-size: 0.82rem; color: #6ee7b7; min-height: 18px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0f17">
+<title>Diário de Bordo — Caixa & Rotina</title>
+<style>
+:root{--bg:#0b0f17;--card:#131a26;--border:#232f44;--text:#eef2f7;--muted:#94a3b8;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--blue:#3b82f6;--purple:#a855f7}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding:12px;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;display:grid;gap:10px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-size:1rem}
+h2{margin:0 0 8px;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.badge{padding:4px 8px;border-radius:999px;font-size:.7rem;font-weight:700}
+.work{background:rgba(59,130,246,.18);color:#93c5fd;border:1px solid rgba(59,130,246,.4)}
+.rest{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.4)}
+button,.btn{background:#1e293b;color:var(--text);border:1px solid #334155;padding:6px 10px;border-radius:8px;font-weight:600;cursor:pointer;font-size:.76rem;font-family:inherit}
+button:hover,.btn:hover{background:#273449}
+button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.danger{background:transparent;border-color:#7f1d1d;color:#fca5a5}
+button.danger:hover{background:rgba(239,68,68,.15)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kpi{background:#0d131d;border:1px solid var(--border);border-radius:10px;padding:10px}
+.kpi .lbl{font-size:.68rem;color:var(--muted)}
+.kpi .val{font-size:1.1rem;font-weight:800;margin-top:2px}
+.kpi .sub{font-size:.66rem;color:var(--muted);margin-top:2px}
+.bar-item{margin-bottom:10px}
+.bar-item:last-child{margin-bottom:0}
+.bar-head{display:flex;justify-content:space-between;font-size:.76rem;margin-bottom:4px;color:var(--muted)}
+.bar-head span:last-child{color:var(--text);font-weight:700}
+.bar-track{height:10px;background:#0d131d;border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:999px;transition:width .3s ease}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+ul{list-style:none;margin:0;padding:0;font-size:.8rem}
+li{padding:5px 0;border-bottom:1px solid #1a2333;display:flex;justify-content:space-between;align-items:center;gap:6px}
+li:last-child{border-bottom:none}
+li .del{background:none;border:none;color:#64748b;cursor:pointer;font-size:.9rem;padding:2px 4px}
+li .del:hover{color:var(--red)}
+form.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+form.grid input,form.grid select{background:#0d131d;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:7px 8px;font-size:.78rem;font-family:inherit;width:100%}
+form.grid button{grid-column:1/-1;padding:8px}
+.pie{width:100px;height:100px;border-radius:50%;position:relative;flex-shrink:0}
+.pie::after{content:"";position:absolute;inset:26px;border-radius:50%;background:var(--card)}
+.legend{display:grid;gap:3px;font-size:.74rem}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.pie-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.status{font-size:.72rem;color:#6ee7b7;min-height:14px}
+.muted{color:var(--muted)}
+textarea{width:100%;background:#0d131d;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:.72rem;font-family:monospace;display:none;min-height:80px;margin-top:6px}
+
+/* Notificação flutuante */
+.float-toast{
+  position:fixed;right:14px;bottom:14px;z-index:9999;max-width:340px;
+  background:#111827;border:1px solid #38bdf8;border-left:4px solid var(--amber);
+  border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.55);
+  display:none;gap:8px;flex-direction:column
+}
+.float-toast.show{display:flex}
+.float-toast .ft-title{font-weight:800;font-size:.82rem;color:#f8fafc;display:flex;justify-content:space-between;align-items:center}
+.float-toast .ft-body{font-size:.76rem;color:#cbd5e1;line-height:1.35}
+</style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
+<div class="wrap">
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <h1>Diário de Bordo</h1>
+        <div id="dateInfo" class="muted" style="font-size:.76rem;margin-top:2px"></div>
+      </div>
       <div class="row">
-        <div>
-          <h1>Diário de Bordo — Caixa & Rotina</h1>
-          <div id="dateInfo" style="color:var(--muted);font-size:0.85rem;margin-top:3px;"></div>
-        </div>
-        <div class="row">
-          <span id="routineBadge" class="badge"></span>
-          <label class="button" style="background:#1e293b;border:1px solid #334155;padding:9px 12px;border-radius:10px;font-weight:600;cursor:pointer;">
-            Carregar .JSON
-            <input type="file" id="fileInput" accept=".json" style="display:none;" />
-          </label>
-          <button onclick="togglePaste()">Colar JSON</button>
-          <button class="green" onclick="openGeminiWithCheckin()">Abrir Gemini (Check-in)</button>
-        </div>
-      </div>
-      <textarea id="jsonPaste" placeholder="Cole aqui o conteúdo do seu backup JSON..."></textarea>
-      <div class="row" style="margin-top:8px;">
-        <button id="applyPasteBtn" class="primary" style="display:none;" onclick="applyPastedJson()">Aplicar JSON Colado</button>
-        <div id="statusMsg" class="status"></div>
+        <span id="routineBadge" class="badge"></span>
+        <button onclick="triggerFloatingAlert('Alerta de Teste','Notificação flutuante ativa — pronta para avisos e cortes de bloco.')">Testar Alerta</button>
+        <button onclick="exportJson()">↓ Exportar</button>
+        <label class="btn">↑ Importar<input type="file" accept=".json" hidden id="fileInput"></label>
+        <button onclick="togglePaste()">Colar</button>
+        <button class="danger" onclick="resetData()">Reset</button>
       </div>
     </div>
-
-    <div class="kpis">
-      <div class="kpi">
-        <div class="lbl">Dinheiro da Empresa (Caixa Econômica)</div>
-        <div id="kpiEmpresa" class="val" style="color:var(--green);">R$ 0,00</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">A Receber (Operações)</div>
-        <div id="kpiReceber" class="val" style="color:var(--amber);">R$ 0,00</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Contas Fixas Pessoais</div>
-        <div id="kpiFixas" class="val" style="color:var(--purple);">R$ 0,00</div>
-      </div>
-      <div class="kpi">
-        <div class="lbl">Gastos Evitáveis Pessoais</div>
-        <div id="kpiEvitaveis" class="val" style="color:var(--red);">R$ 0,00</div>
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Pizza da Distribuição</h2>
-        <div class="pie-box">
-          <div id="pieChart" class="pie"></div>
-          <div id="pieLegend" class="legend"></div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Barrinhas de Evolução & Limite</h2>
-        <div class="bar-item">
-          <div class="bar-head"><span>Meta 1 — R$ 35.000</span><span id="lbl35k">0%</span></div>
-          <div class="bar-track"><div id="bar35k" class="bar-fill" style="background:var(--blue);width:0%;"></div></div>
-        </div>
-        <div class="bar-item">
-          <div class="bar-head"><span>Meta 2 — R$ 60.000</span><span id="lbl60k">0%</span></div>
-          <div class="bar-track"><div id="bar60k" class="bar-fill" style="background:var(--green);width:0%;"></div></div>
-        </div>
-        <div class="bar-item" style="margin-bottom:0;">
-          <div class="bar-head"><span>Gastos Evitáveis vs. Limite Mensal (R$ 300)</span><span id="lblEvit">0%</span></div>
-          <div class="bar-track"><div id="barEvit" class="bar-fill" style="background:var(--red);width:0%;"></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div class="card">
-        <h2>Contas Fixas (Moradia, Energia & Assinaturas)</h2>
-        <ul id="listFixas"></ul>
-      </div>
-      <div class="card">
-        <h2>Gastos Evitáveis & Alerta Empresa</h2>
-        <ul id="listEvitaveis"></ul>
-      </div>
+    <textarea id="jsonPaste" placeholder="Cole o JSON aqui..."></textarea>
+    <div class="row" style="margin-top:6px">
+      <button id="applyPasteBtn" class="primary" style="display:none" onclick="applyPasted()">Aplicar</button>
+      <div id="statusMsg" class="status"></div>
     </div>
   </div>
 
-  <script>
-    const INITIAL_DATA = {
-      accounts: [
-        { id: "cash", name: "Dinheiro em Caixa" },
-        { id: "caixa", name: "Caixa Econômica" },
-        { id: "nubank", name: "Nubank" },
-        { id: "c6", name: "C6 Bank" },
-        { id: "inter", name: "Inter" }
-      ],
-      txs: [
-        { type: "expense", desc: "[Repetido] Pix Daniela Guapo", amount: 20, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Pix Daniela Guapo", amount: 20, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Farmácia RAV", amount: 4.5, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Drielli Bruna", amount: 35, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "99PAY Operação", amount: 7, accountId: "caixa", cat: "Operação", status: "paid" },
-        { type: "expense", desc: "Pastelaria", amount: 10, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "99 táxi", amount: 13, accountId: "cash", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Willian Quinaglia", amount: 60, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "J D Supermercado", amount: 16.94, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Farmácia RAV", amount: 36.46, accountId: "c6", cat: "Gasto", status: "paid" },
-        { type: "expense", desc: "Netflix", amount: 72, accountId: "c6", cat: "Assinaturas", status: "pending" },
-        { type: "expense", desc: "Globoplay", amount: 25, accountId: "c6", cat: "Assinaturas", status: "pending" },
-        { type: "expense", desc: "Aluguel", amount: 800, accountId: "c6", cat: "Outros", status: "pending" },
-        { type: "expense", desc: "Internet", amount: 100, accountId: "c6", cat: "Outros", status: "pending" },
-        { type: "expense", desc: "Conta telefônica", amount: 100, accountId: "c6", cat: "Outros", status: "pending" },
-        { type: "expense", desc: "Energia", amount: 200, accountId: "c6", cat: "Outros", status: "pending" },
-        { type: "income", desc: "Ajuste Caixa Econômica", amount: 14796.85, accountId: "caixa", cat: "Ajuste", status: "paid" },
-        { type: "expense", desc: "Transferência C6", amount: 345, accountId: "caixa", cat: "Transferência", status: "paid" },
-        { type: "income", desc: "Pix C6", amount: 345, accountId: "c6", cat: "Transferência", status: "paid" },
-        { type: "income", desc: "Ajuste C6", amount: 676, accountId: "c6", cat: "Ajuste", status: "paid" },
-        { type: "income", desc: "Ajuste Cash", amount: 9.5, accountId: "cash", cat: "Ajuste", status: "paid" },
-        { type: "income", desc: "Ajuste Inter", amount: 7.25, accountId: "inter", cat: "Ajuste", status: "paid" },
-        { type: "income", desc: "Ajuste Nubank", amount: 3, accountId: "nubank", cat: "Ajuste", status: "paid" }
-      ],
-      inv: [
-        { nome: "Laurentina", aReceber: 680 },
-        { nome: "Fernanda Sorocaba", aReceber: 750 }
-      ]
-    };
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Capital de Giro (Caixa)</div><div id="kCapital" class="val" style="color:var(--green)">R$ 0</div><div id="kOpSub" class="sub">—</div></div>
+    <div class="kpi"><div class="lbl">Pró-Labore (Teto R$ 3.000)</div><div id="kProlabore" class="val" style="color:var(--blue)">R$ 0</div><div id="kProSub" class="sub">—</div></div>
+    <div class="kpi"><div class="lbl">Contas Fixas (mês)</div><div id="kFixas" class="val" style="color:var(--purple)">R$ 0</div><div class="sub">moradia + assinaturas</div></div>
+    <div class="kpi"><div class="lbl">Evitáveis (mês)</div><div id="kEvit" class="val" style="color:var(--red)">R$ 0</div><div id="kEvitSub" class="sub">—</div></div>
+  </div>
 
-    let currentData = INITIAL_DATA;
-    let lastSummary = {};
+  <div class="card">
+    <h2>Metas, Pró-Labore & Limite</h2>
+    <div class="bar-item"><div class="bar-head"><span>Meta 1 — R$ 35.000</span><span id="l35">0%</span></div><div class="bar-track"><div id="b35" class="bar-fill" style="background:var(--blue);width:0"></div></div></div>
+    <div class="bar-item"><div class="bar-head"><span>Meta 2 — R$ 60.000</span><span id="l60">0%</span></div><div class="bar-track"><div id="b60" class="bar-fill" style="background:var(--green);width:0"></div></div></div>
+    <div class="bar-item"><div class="bar-head"><span>Pró-Labore vs. Teto (R$ 3.000)</span><span id="lPro">0%</span></div><div class="bar-track"><div id="bPro" class="bar-fill" style="background:var(--blue);width:0"></div></div></div>
+    <div class="bar-item"><div class="bar-head"><span>Evitáveis vs. Teto (R$ 300)</span><span id="lEv">0%</span></div><div class="bar-track"><div id="bEv" class="bar-fill" style="background:var(--red);width:0"></div></div></div>
+  </div>
 
-    const fmt = (v) => Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  <div class="grid2">
+    <div class="card">
+      <h2>Split do Mês (Empresa & Pessoal)</h2>
+      <div class="pie-box">
+        <div id="pie" class="pie"></div>
+        <div id="legend" class="legend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Lançamento Rápido</h2>
+      <form class="grid" id="addForm">
+        <input name="desc" placeholder="Descrição (ex: Frete, OP, Aluguel)" required>
+        <input name="amount" type="number" step="0.01" min="0" placeholder="Valor" required>
+        <select name="type"><option value="expense">− Saída</option><option value="income">+ Entrada</option></select>
+        <select name="accountId" id="accSel"></select>
+        <select name="cat" id="catSel"></select>
+        <select name="status"><option value="paid">Pago</option><option value="pending">Pendente</option></select>
+        <button type="submit" class="primary">Lançar</button>
+      </form>
+    </div>
+  </div>
 
-    function setRoutine() {
-      const now = new Date();
-      const day = now.getDay(); // 0=Dom, 6=Sáb
-      const isWeekend = (day === 0 || day === 6);
-      const badge = document.getElementById("routineBadge");
-      badge.textContent = isWeekend ? "Sáb/Dom — Descanso Livre" : "Seg–Sex — Modo Trabalho";
-      badge.className = "badge " + (isWeekend ? "rest" : "work");
-      document.getElementById("dateInfo").textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric" });
+  <div class="grid2">
+    <div class="card"><h2>Contas Fixas</h2><ul id="listFixas"></ul></div>
+    <div class="card"><h2>Gastos Evitáveis & Operação</h2><ul id="listEvit"></ul></div>
+  </div>
+</div>
+
+<div id="floatToast" class="float-toast" role="alert" aria-live="assertive">
+  <div class="ft-title">
+    <span id="ftTitle">Aviso</span>
+    <button style="padding:2px 7px" onclick="hideFloatingAlert()">✕</button>
+  </div>
+  <div id="ftBody" class="ft-body"></div>
+</div>
+
+<script>
+const CAT_LABEL = {fixa:"Conta Fixa",evitavel:"Evitável",operacao:"Operação (OP / Frete)",reconciliacao:"Reconciliação",transferencia:"Transferência"};
+const FIX_RE = /aluguel|energia|internet|telef|assinatura|netflix|globoplay|spotify|condom/i;
+const OP_RE = /\bop\b|opera[cç][aã]o|frete|carga|envio|log[ií]stic/i;
+const TETO_EVIT = 300;
+const TETO_PROLABORE = 3000;
+
+const SEED = {
+  accounts:[
+    {id:"caixa",name:"Caixa Econômica (Empresa)"},
+    {id:"c6",name:"C6 Bank (CCBank)"},
+    {id:"cash",name:"Dinheiro"},
+    {id:"nubank",name:"Nubank"},
+    {id:"inter",name:"Inter"}
+  ],
+  txs:[
+    {type:"expense",desc:"Pix Daniela Guapo",amount:20,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Farmácia RAV",amount:4.5,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Drielli Bruna",amount:35,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Pastelaria",amount:10,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"99 táxi",amount:13,accountId:"cash",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Willian Quinaglia",amount:60,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"J D Supermercado",amount:16.94,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Farmácia RAV",amount:36.46,accountId:"c6",cat:"evitavel",status:"paid"},
+    {type:"expense",desc:"Netflix",amount:72,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"Globoplay",amount:25,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"Aluguel",amount:800,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"Internet",amount:100,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"Conta telefônica",amount:100,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"Energia",amount:200,accountId:"c6",cat:"fixa",status:"pending"},
+    {type:"expense",desc:"99PAY Operação",amount:7,accountId:"caixa",cat:"operacao",status:"paid"},
+    {type:"expense",desc:"Transferência C6",amount:345,accountId:"caixa",cat:"transferencia",status:"paid"},
+    {type:"income",desc:"Ajuste Caixa Econômica",amount:14796.85,accountId:"caixa",cat:"reconciliacao",status:"paid"}
+  ],
+  inv:[
+    {nome:"Laurentina",aReceber:680},
+    {nome:"Fernanda Sorocaba",aReceber:750}
+  ]
+};
+
+let data = load();
+
+function migrate(cat, desc){
+  if(OP_RE.test(desc||"")) return "operacao";
+  if(CAT_LABEL[cat]) return cat;
+  const map = {"Gasto":"evitavel","Assinaturas":"fixa","Operação":"operacao","Transferência":"transferencia","Ajuste":"reconciliacao"};
+  if(map[cat]) return map[cat];
+  if(cat === "Outros") return FIX_RE.test(desc||"") ? "fixa" : "evitavel";
+  return "evitavel";
+}
+
+function normalize(d){
+  d.accounts = (d.accounts && d.accounts.length) ? d.accounts : SEED.accounts;
+  d.cats = Object.keys(CAT_LABEL);
+  d.txs = (d.txs||[]).map(t => ({
+    ...t,
+    _id: t._id || (Date.now().toString(36) + Math.random().toString(36).slice(2,6)),
+    date: t.date || new Date().toISOString().slice(0,10),
+    cat: migrate(t.cat, t.desc)
+  }));
+  d.inv = d.inv || [];
+  return d;
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem("diario_v2");
+    if(raw) return normalize(JSON.parse(raw));
+  }catch(_){}
+  return normalize(JSON.parse(JSON.stringify(SEED)));
+}
+
+function save(){ localStorage.setItem("diario_v2", JSON.stringify(data)); }
+const fmt = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc = s => String(s||"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function beep(){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    gain.gain.value = 0.08;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+  }catch(_){}
+}
+
+let toastTimer;
+function triggerFloatingAlert(title, body){
+  document.getElementById("ftTitle").textContent = title;
+  document.getElementById("ftBody").textContent = body;
+  const el = document.getElementById("floatToast");
+  el.classList.add("show");
+  beep();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 6000);
+
+  if("Notification" in window){
+    if(Notification.permission === "granted"){
+      try{ new Notification(title, { body }); }catch(_){}
+    } else if(Notification.permission !== "denied"){
+      Notification.requestPermission().then(p => {
+        if(p === "granted") try{ new Notification(title, { body }); }catch(_){}
+      }).catch(()=>{});
     }
+  }
+}
 
-    function compute(data) {
-      const txs = Array.isArray(data.txs) ? data.txs : [];
-      const inv = Array.isArray(data.inv) ? data.inv : [];
+function hideFloatingAlert(){
+  document.getElementById("floatToast").classList.remove("show");
+}
 
-      let empresaSaldo = 0;
-      let empresaSaidas = 0;
-      const fixas = [];
-      const evitaveis = [];
+function setRoutine(){
+  const d = new Date(), wd = d.getDay(), weekend = wd===0 || wd===6;
+  const b = document.getElementById("routineBadge");
+  b.textContent = weekend ? "Sáb/Dom — Descanso" : "Seg–Sex — Trabalho";
+  b.className = "badge " + (weekend ? "rest" : "work");
+  document.getElementById("dateInfo").textContent = d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"});
+}
 
-      for (const t of txs) {
-        if (t.status === "cancelled") continue;
-        const amt = Number(t.amount || 0);
-        if (t.accountId === "caixa") {
-          if (t.type === "income") empresaSaldo += amt;
-          if (t.type === "expense") {
-            empresaSaldo -= amt;
-            empresaSaidas += amt;
-          }
-        } else if (t.type === "expense") {
-          const isFixed = t.cat === "Assinaturas" || /aluguel|energia|internet|telef/i.test(t.desc || "");
-          if (isFixed) {
-            fixas.push({ desc: t.desc, amount: amt });
-          } else {
-            evitaveis.push({ desc: t.desc, amount: amt });
-          }
+function compute(){
+  const now = new Date();
+  const ym = now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  const inMonth = t => !t.date || t.date.startsWith(ym);
+
+  let caixaGiro = 0, prolabore = 0, operTotal = 0;
+  let fixas = 0, evit = 0;
+  const fixList = [], evList = [], opList = [];
+
+  for(const t of data.txs){
+    if(t.status === "cancelled") continue;
+    const amt = Number(t.amount||0);
+
+    if(t.accountId === "caixa"){
+      if(t.type === "income") caixaGiro += amt;
+      else if(t.type === "expense"){
+        caixaGiro -= amt;
+        if(inMonth(t) && (t.accountId === "caixa" && (t.desc||"").toLowerCase().includes("c6") || t.cat === "transferencia")){
+          prolabore += amt;
+        }
+        if(inMonth(t) && (t.cat === "operacao" || OP_RE.test(t.desc||""))){
+          operTotal += amt;
+          opList.push(t);
         }
       }
-
-      const totalReceber = inv.reduce((acc, item) => acc + Number(item.aReceber || 0), 0);
-      const totalFixas = fixas.reduce((acc, item) => acc + item.amount, 0);
-      const totalEvitaveis = evitaveis.reduce((acc, item) => acc + item.amount, 0);
-
-      lastSummary = { empresaSaldo, empresaSaidas, totalReceber, totalFixas, totalEvitaveis, fixas, evitaveis };
-
-      document.getElementById("kpiEmpresa").textContent = fmt(empresaSaldo);
-      document.getElementById("kpiReceber").textContent = fmt(totalReceber);
-      document.getElementById("kpiFixas").textContent = fmt(totalFixas);
-      document.getElementById("kpiEvitaveis").textContent = fmt(totalEvitaveis);
-
-      // Pizza
-      const slices = [
-        { label: "Empresa (Caixa)", val: Math.max(0, empresaSaldo), color: "#10b981" },
-        { label: "A Receber", val: Math.max(0, totalReceber), color: "#f59e0b" },
-        { label: "Contas Fixas", val: Math.max(0, totalFixas), color: "#a855f7" },
-        { label: "Gastos Evitáveis", val: Math.max(0, totalEvitaveis), color: "#ef4444" }
-      ];
-      const sumSlices = slices.reduce((a, b) => a + b.val, 0) || 1;
-      let accPct = 0;
-      const stops = slices.map((s) => {
-        const start = accPct;
-        const pct = (s.val / sumSlices) * 100;
-        accPct += pct;
-        return `${s.color} ${start.toFixed(1)}% ${accPct.toFixed(1)}%`;
-      });
-      document.getElementById("pieChart").style.background = `conic-gradient(${stops.join(", ")})`;
-      document.getElementById("pieLegend").innerHTML = slices.map((s) =>
-        `<div><span class="dot" style="background:${s.color}"></span>${s.label}: <strong>${fmt(s.val)}</strong></div>`
-      ).join("");
-
-      // Barrinhas
-      const p35 = Math.min(100, Math.round((empresaSaldo / 35000) * 100));
-      const p60 = Math.min(100, Math.round((empresaSaldo / 60000) * 100));
-      const pEv = Math.min(100, Math.round((totalEvitaveis / 300) * 100));
-      document.getElementById("bar35k").style.width = p35 + "%";
-      document.getElementById("lbl35k").textContent = p35 + "%";
-      document.getElementById("bar60k").style.width = p60 + "%";
-      document.getElementById("lbl60k").textContent = p60 + "%";
-      document.getElementById("barEvit").style.width = pEv + "%";
-      document.getElementById("lblEvit").textContent = pEv + "%";
-
-      // Listas
-      document.getElementById("listFixas").innerHTML = fixas.length
-        ? fixas.map((f) => `<li>${f.desc}: <strong>${fmt(f.amount)}</strong></li>`).join("")
-        : "<li>Nenhuma conta fixa lançada.</li>";
-
-      const evHtml = evitaveis.map((e) => `<li>${e.desc}: <strong>${fmt(e.amount)}</strong></li>`);
-      evHtml.push(`<li style="color:#93c5fd;margin-top:8px;">Empresa (sem vendas novas no mês ainda; saídas no Caixa: <strong>${fmt(empresaSaidas)}</strong>).</li>`);
-      document.getElementById("listEvitaveis").innerHTML = evHtml.join("");
+      continue;
     }
 
-    function togglePaste() {
-      const ta = document.getElementById("jsonPaste");
-      const btn = document.getElementById("applyPasteBtn");
-      const show = ta.style.display !== "block";
-      ta.style.display = show ? "block" : "none";
-      btn.style.display = show ? "inline-block" : "none";
-    }
-
-    function applyPastedJson() {
-      try {
-        currentData = JSON.parse(document.getElementById("jsonPaste").value);
-        compute(currentData);
-        document.getElementById("statusMsg").textContent = "JSON aplicado com sucesso!";
-      } catch (e) {
-        document.getElementById("statusMsg").textContent = "JSON inválido. Confira o formato.";
+    if(OP_RE.test(t.desc||"") || t.cat === "operacao"){
+      if(t.type === "expense" && inMonth(t)){
+        operTotal += amt;
+        opList.push(t);
       }
+      continue;
     }
 
-    document.getElementById("fileInput").addEventListener("change", (ev) => {
-      const file = ev.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          currentData = JSON.parse(reader.result);
-          compute(currentData);
-          document.getElementById("statusMsg").textContent = "Arquivo carregado: " + file.name;
-        } catch (err) {
-          document.getElementById("statusMsg").textContent = "Erro ao ler o arquivo JSON.";
-        }
-      };
-      reader.readAsText(file);
+    if(t.type !== "expense" || !inMonth(t)) continue;
+
+    if(t.cat === "fixa"){ fixas += amt; fixList.push(t); }
+    else if(t.cat === "evitavel"){ evit += amt; evList.push(t); }
+  }
+
+  document.getElementById("kCapital").textContent = fmt(caixaGiro);
+  document.getElementById("kCapital").style.color = caixaGiro >= 0 ? "var(--green)" : "var(--red)";
+  document.getElementById("kOpSub").textContent = "OP/Frete no mês: " + fmt(operTotal);
+
+  document.getElementById("kProlabore").textContent = fmt(prolabore);
+  document.getElementById("kProSub").textContent = "Teto R$ " + TETO_PROLABORE + " • " + Math.round(prolabore/TETO_PROLABORE*100) + "%";
+
+  document.getElementById("kFixas").textContent = fmt(fixas);
+  document.getElementById("kEvit").textContent = fmt(evit);
+  document.getElementById("kEvitSub").textContent = "Teto R$ " + TETO_EVIT + " • " + Math.round(evit/TETO_EVIT*100) + "%";
+
+  const p35 = Math.min(100, Math.max(0, Math.round(caixaGiro/35000*100)));
+  const p60 = Math.min(100, Math.max(0, Math.round(caixaGiro/60000*100)));
+  const pPro = Math.min(100, Math.max(0, Math.round(prolabore/TETO_PROLABORE*100)));
+  const pEv = Math.min(100, Math.max(0, Math.round(evit/TETO_EVIT*100)));
+
+  document.getElementById("b35").style.width = p35+"%"; document.getElementById("l35").textContent = p35+"%";
+  document.getElementById("b60").style.width = p60+"%"; document.getElementById("l60").textContent = p60+"%";
+  document.getElementById("bPro").style.width = pPro+"%"; document.getElementById("lPro").textContent = pPro+"%";
+  document.getElementById("bEv").style.width = pEv+"%"; document.getElementById("lEv").textContent = pEv+"%";
+  document.getElementById("bEv").style.background = pEv >= 100 ? "var(--red)" : pEv >= 80 ? "var(--amber)" : "var(--green)";
+
+  const slices = [
+    {label:"Fixas", val:fixas, color:"#a855f7"},
+    {label:"Evitáveis", val:evit, color:"#ef4444"},
+    {label:"Pró-Labore", val:prolabore, color:"#3b82f6"},
+    {label:"OP / Frete", val:operTotal, color:"#f59e0b"}
+  ].filter(s => s.val > 0);
+
+  const total = slices.reduce((a,b)=>a+b.val,0);
+  const pie = document.getElementById("pie");
+  const legend = document.getElementById("legend");
+  if(total === 0){
+    pie.style.background = "#0d131d";
+    legend.innerHTML = '<div class="muted">Sem lançamentos no mês.</div>';
+  } else {
+    let acc = 0;
+    const stops = slices.map(s => {
+      const a = acc; acc += s.val/total*100;
+      return s.color+" "+a.toFixed(1)+"% "+acc.toFixed(1)+"%";
     });
+    pie.style.background = "conic-gradient("+stops.join(",")+")";
+    legend.innerHTML = slices.map(s =>
+      '<div><span class="dot" style="background:'+s.color+'"></span>'+s.label+": <strong>"+fmt(s.val)+"</strong></div>"
+    ).join("");
+  }
 
-    function buildCheckinText() {
-      const s = lastSummary;
-      return [
-        "CHECK-IN — CAIXA EMPRESA & GASTOS PESSOAIS",
-        `- Empresa (Caixa Econômica): ${fmt(s.empresaSaldo)} (saídas no caixa: ${fmt(s.empresaSaidas)}; sem vendas novas no mês ainda).`,
-        `- A receber: ${fmt(s.totalReceber)}.`,
-        `- Contas fixas pessoais: ${fmt(s.totalFixas)}.`,
-        `- Gastos evitáveis pessoais: ${fmt(s.totalEvitaveis)}.`,
-        "- Metas: R$ 35 mil -> R$ 60 mil | Rotina: Seg–Sex trabalho; Sáb–Dom descanso livre."
-      ].join("\n");
-    }
+  renderList("listFixas", fixList, fixas);
+  renderEvAndOp(evList, evit, opList, operTotal);
+}
 
-    async function openGeminiWithCheckin() {
-      const text = buildCheckinText();
-      try {
-        await navigator.clipboard.writeText(text);
-        document.getElementById("statusMsg").textContent = "Check-in copiado! Abrindo Gemini...";
-      } catch (_) {
-        document.getElementById("statusMsg").textContent = "Abrindo Gemini — cole o check-in lá.";
-      }
-      window.open("https://gemini.google.com/app", "_blank", "noopener,noreferrer");
-    }
+function renderList(id, list, total){
+  const el = document.getElementById(id);
+  if(!list.length){ el.innerHTML = '<li class="muted">Nada no mês.</li>'; return; }
+  el.innerHTML = list.map(t =>
+    '<li><span>'+esc(t.desc)+(t.status === "pending" ? ' <span class="muted" style="font-size:.7rem">(pendente)</span>' : '')+'</span>' +
+    '<span style="display:flex;gap:6px;align-items:center"><strong>'+fmt(t.amount)+'</strong>' +
+    '<button class="del" data-id="'+t._id+'" title="Excluir">✕</button></span></li>'
+  ).join("") +
+  '<li style="color:var(--muted);font-weight:700;border:none;padding-top:6px"><span>Total</span><span>'+fmt(total)+'</span></li>';
+  el.querySelectorAll(".del").forEach(b => b.onclick = () => removeTx(b.dataset.id));
+}
 
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
+function renderEvAndOp(evList, evit, opList, operTotal){
+  const el = document.getElementById("listEvit");
+  const evHtml = evList.map(t =>
+    '<li><span>'+esc(t.desc)+'</span>' +
+    '<span style="display:flex;gap:6px;align-items:center"><strong>'+fmt(t.amount)+'</strong>' +
+    '<button class="del" data-id="'+t._id+'" title="Excluir">✕</button></span></li>'
+  );
+  const opHtml = opList.map(t =>
+    '<li style="color:#93c5fd"><span>[OP] '+esc(t.desc)+'</span><strong>'+fmt(t.amount)+'</strong></li>'
+  );
+  if(!evHtml.length && !opHtml.length){
+    el.innerHTML = '<li class="muted">Nada no mês.</li>';
+    return;
+  }
+  el.innerHTML = evHtml.join("") + opHtml.join("") +
+    '<li style="color:var(--muted);font-weight:700;border:none;padding-top:6px"><span>Evitáveis / OP</span><span>'+fmt(evit)+' / '+fmt(operTotal)+'</span></li>';
+  el.querySelectorAll(".del").forEach(b => b.onclick = () => removeTx(b.dataset.id));
+}
 
-    setRoutine();
-    compute(currentData);
-  </script>
+function removeTx(id){
+  data.txs = data.txs.filter(t => t._id !== id);
+  save(); compute();
+}
+
+function addTx(t){
+  t._id = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+  t.date = new Date().toISOString().slice(0,10);
+  t.cat = migrate(t.cat, t.desc);
+  data.txs.push(t);
+  save(); compute();
+  if(t.cat === "evitavel"){
+    triggerFloatingAlert("Gasto Evitável Lançado", `${t.desc}: ${fmt(t.amount)} registrado no controle pessoal.`);
+  }
+}
+
+function fillSelects(){
+  document.getElementById("accSel").innerHTML =
+    data.accounts.map(a => '<option value="'+a.id+'">'+esc(a.name)+'</option>').join("");
+  document.getElementById("catSel").innerHTML =
+    data.cats.map(c => '<option value="'+c+'">'+CAT_LABEL[c]+'</option>').join("");
+}
+
+document.getElementById("addForm").onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  const amt = parseFloat(f.amount.value);
+  if(!amt || amt <= 0) return;
+  addTx({
+    type: f.type.value,
+    desc: f.desc.value.trim(),
+    amount: amt,
+    accountId: f.accountId.value,
+    cat: f.cat.value,
+    status: f.status.value
+  });
+  f.desc.value = ""; f.amount.value = ""; f.desc.focus();
+  msg("Lançado ✓");
+};
+
+document.getElementById("fileInput").onchange = e => {
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      data = normalize(JSON.parse(r.result));
+      save(); fillSelects(); compute();
+      msg("Importado: " + file.name);
+      triggerFloatingAlert("Backup Importado", `Arquivo ${file.name} carregado e depurado.`);
+    }catch(_){ msg("JSON inválido."); }
+  };
+  r.readAsText(file);
+};
+
+function togglePaste(){
+  const ta = document.getElementById("jsonPaste"), b = document.getElementById("applyPasteBtn");
+  const show = ta.style.display !== "block";
+  ta.style.display = show ? "block" : "none";
+  b.style.display = show ? "inline-block" : "none";
+}
+
+function applyPasted(){
+  try{
+    data = normalize(JSON.parse(document.getElementById("jsonPaste").value));
+    save(); fillSelects(); compute();
+    msg("JSON aplicado ✓");
+    triggerFloatingAlert("JSON Aplicado", "Dados atualizados no Diário de Bordo.");
+  }catch(_){ msg("JSON inválido."); }
+}
+
+function exportJson(){
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "diario-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  msg("Backup exportado ✓");
+}
+
+function resetData(){
+  if(!confirm("Apagar tudo e voltar ao estado inicial?")) return;
+  data = normalize(JSON.parse(JSON.stringify(SEED)));
+  save(); fillSelects(); compute();
+  msg("Resetado.");
+}
+
+let msgTimer;
+function msg(s){
+  const el = document.getElementById("statusMsg");
+  el.textContent = s;
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { if(el.textContent === s) el.textContent = ""; }, 3000);
+}
+
+setRoutine();
+fillSelects();
+compute();
+</script>
 </body>
 </html>
