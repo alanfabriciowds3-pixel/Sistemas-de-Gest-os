@@ -117,62 +117,7 @@ details[open] summary::after { transform: rotate(180deg); }
 </head>
 <body>
 
-<!-- CÁPSULA OCULTA DE REGRAS E MARCO ZERO (12/12/2026) -->
-<script id="capsula-memoria" type="application/json">
-{
-  "regras": {
-    "marcoZeroFixo": "2026-12-12",
-    "formatoRelatorio": "Gerar arquivo .txt único ao baixar, com leitura humana espaçada no início, aviso claro de corte para código de IA e cápsula técnica estruturada ao final.",
-    "gatilhosAprofundamento": ["aprofunde", "avance", "ignore o relatório e aprofunde"],
-    "comparacao": "Cruzar o JSON atual com o marco zero de 12/12/2026 e com o último backup registrado, mostrando evolução acumulada e mudanças do período."
-  },
-  "marcoZero": {
-    "savedAt": "2026-12-12",
-    "cards": [
-      { "id": "card_riachuelo", "name": "Riachuelo", "limit": 2020, "bill": 1482.11, "dueDay": 23 },
-      { "id": "card_neon", "name": "Neon", "limit": 2137, "bill": 205.9, "dueDay": 21 },
-      { "id": "card_htn", "name": "HTN", "limit": 850, "bill": 35.7, "dueDay": 25 },
-      { "id": "card_pernambucana", "name": "Pernambucana", "limit": 108, "bill": 0, "dueDay": 26 }
-    ],
-    "txs": [
-      { "id": "1797100082131", "type": "income", "desc": "Estorno Pix", "amount": 20, "date": "2026-12-12", "accountId": "c6", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797099544122_708", "type": "expense", "desc": "Pix Daniela Guapo (estornado)", "amount": 20, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid", "estornado": true },
-      { "id": "1797099544120_953", "type": "expense", "desc": "Pix Daniela Guapo", "amount": 20, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "1797098212750", "type": "expense", "desc": "Laurentina", "amount": 500, "date": "2026-12-12", "accountId": "c6", "cat": "Investimento", "status": "paid" },
-      { "id": "1797098177521", "type": "income", "desc": "Ajuste de Saldo (C6 Bank)", "amount": 500, "date": "2026-12-12", "accountId": "c6", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797098019306_1", "type": "expense", "desc": "Farmacia RAV", "amount": 4.5, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "1797097136831_526", "type": "expense", "desc": "Drielli Bruna", "amount": 35, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "1797097086863_105", "type": "expense", "desc": "99PAY", "amount": 7, "date": "2026-12-12", "accountId": "caixa", "cat": "Operação", "status": "paid" },
-      { "id": "1797093728365_532", "type": "expense", "desc": "Pastelaria", "amount": 10, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "tx_c788fe97-4bc", "type": "expense", "desc": "99 táxi", "amount": 13, "date": "2026-12-12", "accountId": "cash", "cat": "Gasto", "status": "paid" },
-      { "id": "tx_bc65c480-beb", "type": "income", "desc": "Caixa", "amount": 3.5, "date": "2026-12-12", "accountId": "cash", "cat": "Outras Receitas", "status": "paid" },
-      { "id": "1797085319328_554", "type": "expense", "desc": "Willian Quinaglia", "amount": 60, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "1797084921971_123", "type": "income", "desc": "Pix Pró-labore C6", "amount": 345, "date": "2026-12-12", "accountId": "c6", "cat": "Transferência", "status": "paid" },
-      { "id": "1797084921964_766", "type": "expense", "desc": "Pix Pró-labore Caixa", "amount": 345, "date": "2026-12-12", "accountId": "caixa", "cat": "Transferência", "status": "paid" },
-      { "id": "1797079118629_453", "type": "expense", "desc": "JD Supermercado", "amount": 16.94, "date": "2026-12-12", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "1797029811909_949", "type": "expense", "desc": "Farmacia RAV", "amount": 36.46, "date": "2026-12-11", "accountId": "c6", "cat": "Gasto", "status": "paid" },
-      { "id": "tx_b095d272-fe6", "type": "expense", "desc": "Netflix", "amount": 72, "date": "2026-12-30", "dueDate": "2026-12-30", "accountId": "c6", "cat": "Assinaturas", "status": "pending" },
-      { "id": "tx_c6285cf9-f65", "type": "expense", "desc": "Globo play", "amount": 25, "date": "2026-12-30", "dueDate": "2026-12-30", "accountId": "c6", "cat": "Assinaturas", "status": "pending" },
-      { "id": "tx_6bf1cda3-064", "type": "expense", "desc": "Aluguel", "amount": 800, "date": "2026-12-31", "dueDate": "2026-12-31", "accountId": "c6", "cat": "Outros", "status": "pending" },
-      { "id": "tx_8dfc8134-fd7", "type": "expense", "desc": "Internet", "amount": 100, "date": "2026-12-31", "dueDate": "2026-12-31", "accountId": "c6", "cat": "Outros", "status": "pending" },
-      { "id": "tx_812ec3df-a44", "type": "expense", "desc": "Conta telefônica", "amount": 100, "date": "2026-12-31", "dueDate": "2026-12-31", "accountId": "c6", "cat": "Outros", "status": "pending" },
-      { "id": "tx_085c3606-8e6", "type": "expense", "desc": "Energia", "amount": 200, "date": "2026-12-31", "dueDate": "2026-12-31", "accountId": "c6", "cat": "Outros", "status": "pending" },
-      { "id": "1797019859930", "type": "expense", "desc": "Fernanda Sorocaba", "amount": 600, "date": "2026-12-11", "accountId": "c6", "cat": "Investimento", "status": "paid" },
-      { "id": "1797019762863", "type": "income", "desc": "Ajuste de Saldo (C6 Bank)", "amount": 600, "date": "2026-12-11", "accountId": "c6", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797018016418", "type": "income", "desc": "Ajuste de Saldo (Dinheiro em Caixa)", "amount": 9.5, "date": "2026-12-11", "accountId": "cash", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797017999600", "type": "income", "desc": "Ajuste de Saldo (Inter)", "amount": 7.25, "date": "2026-12-11", "accountId": "inter", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797017987486", "type": "income", "desc": "Ajuste de Saldo (C6 Bank)", "amount": 76, "date": "2026-12-11", "accountId": "c6", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797017970886", "type": "income", "desc": "Ajuste de Saldo (Nubank)", "amount": 3, "date": "2026-12-11", "accountId": "nubank", "cat": "Ajuste", "status": "paid" },
-      { "id": "1797017834976", "type": "income", "desc": "Ajuste de Saldo (Caixa Econômica)", "amount": 14796.85, "date": "2026-12-11", "accountId": "caixa", "cat": "Ajuste", "status": "paid" }
-    ],
-    "inv": [
-      { "id": "inv_1797098202063", "nome": "Laurentina", "capital": 500, "margemPrevista": 180, "aReceber": 680, "status": "a receber" },
-      { "id": "inv_1797019853671", "nome": "Fernanda Sorocaba", "capital": 600, "margemPrevista": 150, "aReceber": 750, "status": "a receber" }
-    ],
-    "teto": { "limit": 3000, "alertLimit": 1700 }
-  }
-}
-</script>
+<script id="capsula-memoria" type="application/json">{"regras":{"marcoZeroFixo":"2026-12-12","formatoRelatorio":"Gerar arquivo .txt único ao baixar, com leitura humana espaçada no início, aviso claro de corte para código de IA e cápsula técnica estruturada ao final.","gatilhosAprofundamento":["aprofunde","avance","ignore o relatório e aprofunde"],"comparacao":"Cruzar o JSON atual com o marco zero de 12/12/2026 e com o último backup registrado, mostrando evolução acumulada e mudanças do período.","apontamentos":["Apontar queda de capital, saldo ou projeção em relação ao marco zero ou último backup.","Apontar subida ou injeção de capital e separar entradas operacionais/investimentos de ajustes ou transferências.","Apontar consumo de pró-labore (teto R$ 3.000, alerta R$ 1.700) e gastos evitáveis (teto R$ 300).","Apontar pressão de agenda e cartões na projeção futura."]},"marcoZero":{"accounts":[{"id":"cash","name":"Dinheiro em Caixa","opening":0,"hidden":false,"dot":"bg-emerald-500","color":null},{"id":"caixa","name":"Caixa Econômica","opening":0,"hidden":false,"dot":"bg-blue-600","color":null},{"id":"nubank","name":"Nubank","opening":0,"hidden":false,"dot":"bg-purple-600","color":null},{"id":"c6","name":"C6 Bank","opening":0,"hidden":false,"dot":"bg-slate-800","color":null},{"id":"inter","name":"Inter","opening":0,"hidden":false,"dot":"bg-orange-500","color":null}],"cards":[{"id":"card_riachuelo","name":"Riachuelo","limit":2020,"bill":1482.11,"dueDay":23,"history":[],"color":null},{"id":"card_neon","name":"Neon","limit":2137,"bill":205.9,"dueDay":21,"history":[],"color":null},{"id":"card_htn","name":"HTN","limit":850,"bill":35.7,"dueDay":25,"history":[],"color":null},{"id":"card_pernambucana","name":"Pernambucana","limit":108,"bill":0,"dueDay":26,"history":[],"color":null}],"txs":[{"id":"1797099544120_953","type":"expense","desc":"Pix enviado no valor de R$ 20,00, para Daniela Guapo, CPF **...","rawNotif":"Pix enviado no valor de R$ 20,00, para Daniela Guapo, CPF ***.862.209-**, em 12/12/2026.","amount":20,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T18:03:31.000Z","sourceApp":"com.c6bank.app"},{"id":"1797098212750","type":"expense","desc":"Laurentina","amount":500,"date":"2026-12-12","createdAt":"2026-12-12T17:56:52.750Z","accountId":"c6","cat":"Investimento","status":"paid"},{"id":"1797098177521","type":"income","desc":"Ajuste de Saldo (C6 Bank)","amount":500,"date":"2026-12-12","createdAt":"2026-12-12T17:56:17.521Z","accountId":"c6","cat":"Ajuste","status":"paid"},{"id":"1797098019306_1","type":"expense","desc":"Pix enviado no valor de R$ 4,50, para FARMACIA RAV LTDA, CNP...","rawNotif":"Pix enviado no valor de R$ 4,50, para FARMACIA RAV LTDA, CNPJ 40.667.584/0001-78, em 12/12/2026.","amount":4.5,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T17:41:38.000Z","sourceApp":"com.c6bank.app"},{"id":"1797097136831_526","type":"expense","desc":"Pix enviado no valor de R$ 35,00, para 28.963.716 DRIELLI BR...","rawNotif":"Pix enviado no valor de R$ 35,00, para 28.963.716 DRIELLI BRUNA TURELLA, CNPJ 28.963.716/0001-03, em 12/12/2026.","amount":35,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T17:38:46.000Z","sourceApp":"com.c6bank.app"},{"id":"1797097086863_105","type":"expense","desc":"Pix enviado com sucesso para o(a) 99PAY IP S.A., no valor de...","rawNotif":"Pix enviado com sucesso para o(a) 99PAY IP S.A., no valor de R$7,00 para 99 TECNOLOGIA LTDA.","amount":7,"date":"2026-12-12","accountId":"caixa","cat":"Operação","status":"paid","createdAt":"2026-12-12T17:18:20.000Z","sourceApp":"br.com.gabba.Caixa"},{"id":"1797093728365_532","type":"expense","desc":"Pix enviado no valor de R$ 10,00, para LIANG GUOXIU PASTELAR...","rawNotif":"Pix enviado no valor de R$ 10,00, para LIANG GUOXIU PASTELARIA LTDA, CNPJ 30.320.225/0001-96, em 12/12/2026.","amount":10,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T16:39:02.000Z","sourceApp":"com.c6bank.app"},{"id":"tx_c788fe97-4bc","type":"expense","desc":"99 táxi","amount":13,"date":"2026-12-12","createdAt":"2026-12-12T14:45:57.134Z","accountId":"cash","cat":"Gasto","paymentMethod":"Dinheiro","status":"paid"},{"id":"tx_bc65c480-beb","type":"income","desc":"Caixa","amount":3.5,"date":"2026-12-12","createdAt":"2026-12-12T14:45:46.765Z","accountId":"cash","cat":"Outras Receitas","paymentMethod":"Débito","status":"paid"},{"id":"1797085319328_554","type":"expense","desc":"Pix enviado no valor de R$ 60,00, para WILLIAN QUINAGLIA DO ...","rawNotif":"Pix enviado no valor de R$ 60,00, para WILLIAN QUINAGLIA DO NASCIMENTO, CPF ***.202.029-**, em 12/12/2026.","amount":60,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T14:16:18.000Z","sourceApp":"com.c6bank.app"},{"id":"1797084921971_123","type":"income","desc":"Pix recebido no valor de R$ 345,00, de ALAN FABRICIO DE ALME...","rawNotif":"Pix recebido no valor de R$ 345,00, de ALAN FABRICIO DE ALMEIDA BARBOSA, CPF ***.061.475-**, em 12/12/2026.","amount":345,"date":"2026-12-12","accountId":"c6","cat":"Transferência","status":"paid","createdAt":"2026-12-12T14:15:09.000Z","sourceApp":"com.c6bank.app","transferPeerId":"1797084921964_766"},{"id":"1797084921964_766","type":"expense","desc":"Pix enviado com sucesso para o(a) BCO C6 S.A., no valor de R...","rawNotif":"Pix enviado com sucesso para o(a) BCO C6 S.A., no valor de R$345,00 para ALAN FABRICIO DE ALMEIDA BARBOSA.","amount":345,"date":"2026-12-12","accountId":"caixa","cat":"Transferência","status":"paid","createdAt":"2026-12-12T14:15:04.000Z","sourceApp":"br.com.gabba.Caixa","transferPeerId":"1797084921971_123"},{"id":"1797079118629_453","type":"expense","desc":"Pix enviado no valor de R$ 16,94, para J D SUPERMERCADO, CNP...","rawNotif":"Pix enviado no valor de R$ 16,94, para J D SUPERMERCADO, CNPJ 19.335.684/0001-00, em 12/12/2026.","amount":16.94,"date":"2026-12-12","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-12T12:37:45.000Z","sourceApp":"com.c6bank.app"},{"id":"1797029811909_949","type":"expense","desc":"Pix enviado no valor de R$ 36,46, para FARMACIA RAV LTDA, CN...","rawNotif":"Pix enviado no valor de R$ 36,46, para FARMACIA RAV LTDA, CNPJ 40.667.584/0001-78, em 11/12/2026.","amount":36.46,"date":"2026-12-11","accountId":"c6","cat":"Gasto","status":"paid","createdAt":"2026-12-11T22:52:47.000Z","sourceApp":"com.c6bank.app"},{"id":"tx_b095d272-fe6","type":"expense","desc":"Netflix","amount":72,"date":"2026-12-30","dueDate":"2026-12-30","createdAt":"2026-12-11T22:35:26.194Z","accountId":"c6","cat":"Assinaturas","paymentMethod":"Pix","status":"pending"},{"id":"tx_c6285cf9-f65","type":"expense","desc":"Globo play","amount":25,"date":"2026-12-30","dueDate":"2026-12-30","createdAt":"2026-12-11T22:33:48.959Z","accountId":"c6","cat":"Assinaturas","paymentMethod":"Pix","status":"pending"},{"id":"tx_6bf1cda3-064","type":"expense","desc":"Aluguel","amount":800,"date":"2026-12-31","dueDate":"2026-12-31","createdAt":"2026-12-11T22:14:02.906Z","accountId":"c6","cat":"Outros","paymentMethod":"Pix","status":"pending"},{"id":"tx_8dfc8134-fd7","type":"expense","desc":"Internet","amount":100,"date":"2026-12-31","dueDate":"2026-12-31","createdAt":"2026-12-11T22:13:07.481Z","accountId":"c6","cat":"Outros","paymentMethod":"Pix","status":"pending"},{"id":"tx_812ec3df-a44","type":"expense","desc":"Conta telefônica","amount":100,"date":"2026-12-31","dueDate":"2026-12-31","createdAt":"2026-12-11T22:12:40.157Z","accountId":"c6","cat":"Outros","paymentMethod":"Pix","status":"pending"},{"id":"tx_085c3606-8e6","type":"expense","desc":"Energia","amount":200,"date":"2026-12-31","dueDate":"2026-12-31","createdAt":"2026-12-11T22:12:05.539Z","accountId":"c6","cat":"Outros","paymentMethod":"Pix","status":"pending"},{"id":"1797019859930","type":"expense","desc":"Fernanda Sorocaba","amount":600,"date":"2026-12-11","createdAt":"2026-12-11T20:10:59.930Z","accountId":"c6","cat":"Investimento","status":"paid"},{"id":"1797019762863","type":"income","desc":"Ajuste de Saldo (C6 Bank)","amount":600,"date":"2026-12-11","createdAt":"2026-12-11T20:09:22.863Z","accountId":"c6","cat":"Ajuste","status":"paid"},{"id":"1797018016418","type":"income","desc":"Ajuste de Saldo (Dinheiro em Caixa)","amount":9.5,"date":"2026-12-11","createdAt":"2026-12-11T19:40:16.418Z","accountId":"cash","cat":"Ajuste","status":"paid"},{"id":"1797017999600","type":"income","desc":"Ajuste de Saldo (Inter)","amount":7.25,"date":"2026-12-11","createdAt":"2026-12-11T19:39:59.600Z","accountId":"inter","cat":"Ajuste","status":"paid"},{"id":"1797017987486","type":"income","desc":"Ajuste de Saldo (C6 Bank)","amount":76,"date":"2026-12-11","createdAt":"2026-12-11T19:39:47.486Z","accountId":"c6","cat":"Ajuste","status":"paid"},{"id":"1797017970886","type":"income","desc":"Ajuste de Saldo (Nubank)","amount":3,"date":"2026-12-11","createdAt":"2026-12-11T19:39:30.886Z","accountId":"nubank","cat":"Ajuste","status":"paid"},{"id":"1797017834976","type":"income","desc":"Ajuste de Saldo (Caixa Econômica)","amount":14796.85,"date":"2026-12-11","createdAt":"2026-12-11T19:37:14.976Z","accountId":"caixa","cat":"Ajuste","status":"paid"}],"orders":[],"clients":[],"obs":[{"id":"1797030536813","text":"f1d6e4e0-8254-4186-8839-c2ebb4285652","createdAt":"2026-12-11T23:08:56.813Z"},{"id":"1797030488081","text":"00020101021126580014br.gov.bcb.pix01366cbca97f-224d-4148-8c15-4ebe8eec80635204000053039865802BR5919ALAN F DE A BARBOSA6008SOROCABA62070503***63044948","createdAt":"2026-12-11T23:08:08.081Z"},{"id":"1797030421073","text":"e4094b7d-78d6-4fa0-9d92-5ea22645164c","createdAt":"2026-12-11T23:07:01.073Z"}],"inv":[{"id":"inv_1797098202063","txId":"1797098212750","nome":"Laurentina","capital":500,"margemPrevista":180,"aReceber":680,"status":"a receber"},{"id":"inv_1797019853671","txId":"1797019859930","nome":"Fernanda Sorocaba","capital":600,"margemPrevista":150,"aReceber":750,"status":"a receber"}],"bens":[],"triagem":[],"spamSenders":[],"escutaRules":{"blocked":[{"pattern":"o desconto do especial #.#! use datadupla nas compras acima de R$#. e leve #% off no app.","sourceApp":"br.com.riachuelo.app"},{"pattern":"é hoje! aplique o cupom datadupla a partir de R$# e garanta os looks de fim de ano pagando","sourceApp":"br.com.riachuelo.app"},{"pattern":"invista a partir de R$# no cdb de liquidez diária e tenha seu dinheiro rendendo todos os d","sourceApp":"com.c6bank.app"}],"learned":[{"pattern":"pix enviado no valor de R$#, para daniela guapo, cpf ***.#.#-**, em #/#/#.","sourceApp":"com.c6bank.app","accountId":"c6","cat":"Gasto","type":"expense"}]},"fechamentos":{},"profile":{"name":"Meu Perfil","dataZero":"2026-12-11","dataZeroAt":1797016424466},"teto":{"limit":3000,"alertLimit":1700,"notified":{"2026-12":{"alerta":false,"teto":false}}},"prefs":{"theme":"dark","font":"medium","migratedNov2026_v1":true,"hidePatrimonio":true},"queueSync":{"lastTime":1797111350,"seenIds":["PGVvb6I5MvoR","vJnE7p2g0BWt","AjIuhox4r9zt","o1hvJVhu2QID","L0Qmr4JpurZ6","x4bF53jcKJWg","7tf7qdocctUq","3tUxUGlLLNh4","cAvyMLHmI5ai","v99fEj7Ar0bG","JN9a19BxdSII","Q1FpDFe0fiGq","ODsjcRdTmeoP","c3eL2qYbuzqo"]},"_savedAt":1797119791438,"isPatrimonioHidden":false}}</script>
 
 <div class="app">
 
@@ -352,7 +297,7 @@ details[open] summary::after { transform: rotate(180deg); }
   const marcoZero = capsula.marcoZero;
 
   let prevData = JSON.parse(localStorage.getItem("diario_bordo_prev_data")) || null;
-  let appData = JSON.parse(localStorage.getItem("diario_bordo_data")) || null;
+  let appData = JSON.parse(localStorage.getItem("diario_bordo_data")) || marcoZero;
 
   document.getElementById('date-header').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 
@@ -371,7 +316,6 @@ details[open] summary::after { transform: rotate(180deg); }
         appData = novoJson;
         localStorage.setItem("diario_bordo_data", JSON.stringify(appData));
         atualizarInterface();
-        // Aviso rápido em vez de alert chato
         const header = document.getElementById('date-header');
         const oldText = header.textContent;
         header.textContent = "✅ JSON Atualizado!";
@@ -397,6 +341,7 @@ details[open] summary::after { transform: rotate(180deg); }
     let pjEntradas = 0, pjSaidas = 0, pjProlabore = 0;
 
     txs.forEach(t => {
+      if (t.estornado) return;
       const amt = Number(t.amount || 0);
       const isPJ = pjAcc.includes(t.accountId);
       const isPF = pfAcc.includes(t.accountId);
@@ -432,9 +377,38 @@ details[open] summary::after { transform: rotate(180deg); }
     const projecaoPF = saldoPF + faltaReceberPJ - aPagarPF;
 
     return {
-      saldoPF, saldoPJ, prolaboreUsado, gastosEvitaveis,
-      aPagarPF, projecaoPF, pjEntradas, pjSaidas, pjProlabore, invAReceber
+      saldoPF: Number(saldoPF.toFixed(2)),
+      saldoPJ: Number(saldoPJ.toFixed(2)),
+      prolaboreUsado: Number(prolaboreUsado.toFixed(2)),
+      gastosEvitaveis: Number(gastosEvitaveis.toFixed(2)),
+      aPagarPF: Number(aPagarPF.toFixed(2)),
+      projecaoPF: Number(projecaoPF.toFixed(2)),
+      pjEntradas: Number(pjEntradas.toFixed(2)),
+      pjSaidas: Number(pjSaidas.toFixed(2)),
+      pjProlabore: Number(pjProlabore.toFixed(2)),
+      invAReceber: Number(invAReceber.toFixed(2))
     };
+  }
+
+  function gerarApontamentos(mAtual, mZero, mAnt) {
+    const pontos = [];
+    const deltaPFZero = mAtual.saldoPF - mZero.saldoPF;
+    const deltaPJZero = mAtual.saldoPJ - mZero.saldoPJ;
+    const deltaPFAnt = mAtual.saldoPF - mAnt.saldoPF;
+    const deltaPJAnt = mAtual.saldoPJ - mAnt.saldoPJ;
+
+    if (deltaPFZero < 0 || deltaPFAnt < 0) pontos.push(`Atenção na conta pessoal: houve queda de saldo (${fmtDeltaFala(deltaPFZero)} frente ao marco zero e ${fmtDeltaFala(deltaPFAnt)} frente ao último backup).`);
+    else if (deltaPFZero > 0) pontos.push(`Observação na conta pessoal: saldo acima do marco zero em ${fmtDeltaFala(deltaPFZero)}.`);
+
+    if (deltaPJZero < 0 || deltaPJAnt < 0) pontos.push(`Atenção na empresa: o capital de giro caiu (${fmtDeltaFala(deltaPJZero)} frente ao marco zero e ${fmtDeltaFala(deltaPJAnt)} frente ao último backup).`);
+    else if (deltaPJZero > 0) pontos.push(`Observação na empresa: o capital de giro subiu ${fmtDeltaFala(deltaPJZero)} em relação ao marco zero.`);
+
+    if (mAtual.projecaoPF < 0) pontos.push(`Atenção na projeção pessoal: com as contas da agenda e cartões, a projeção está negativa em ${fmtFala(mAtual.projecaoPF)}.`);
+    if (mAtual.gastosEvitaveis >= 300) pontos.push(`Atenção: os gastos evitáveis atingiram ou ultrapassaram o teto de 300 reais.`);
+    else if (mAtual.gastosEvitaveis >= 210) pontos.push(`Observação: os gastos evitáveis estão em ${fmtFala(mAtual.gastosEvitaveis)}, próximos do teto de 300 reais.`);
+    if (mAtual.prolaboreUsado >= 1700) pontos.push(`Observação: o pró-labore atingiu ${fmtFala(mAtual.prolaboreUsado)}, dentro da faixa de alerta de 1.700 reais.`);
+
+    return pontos.length ? pontos.join(" ") : "Observação: nenhum alerta crítico disparado frente ao marco zero e aos tetos configurados.";
   }
 
   function gerarTextoRelatorioUniversal() {
@@ -443,6 +417,7 @@ details[open] summary::after { transform: rotate(180deg); }
     const mZero = resumirDados(marcoZero);
     const mAnt = prevData ? resumirDados(prevData) : mZero;
     const dataHoje = new Date().toLocaleDateString("pt-BR");
+    const apontamentos = gerarApontamentos(mAtual, mZero, mAnt);
 
     const leituraHumana = [
       `Relatório do Diário de Bordo, gerado em ${dataHoje}.`,
@@ -453,6 +428,8 @@ details[open] summary::after { transform: rotate(180deg); }
       "",
       `Na empresa, o capital de giro está em ${fmtFala(mAtual.saldoPJ)}. Em comparação ao marco zero de 12 de dezembro, a variação é de ${fmtDeltaFala(mAtual.saldoPJ - mZero.saldoPJ)}. Em relação ao último backup registrado, a variação é de ${fmtDeltaFala(mAtual.saldoPJ - mAnt.saldoPJ)}. Faltam ${fmtFala(Math.max(0, 35000 - mAtual.saldoPJ))} para a meta 1 de 35.000 reais.`,
       "",
+      `Apontamentos: ${apontamentos}`,
+      "",
       "Atenção: os próximos caracteres são código de IA. Fim da leitura comum."
     ].join("\n");
 
@@ -462,7 +439,7 @@ details[open] summary::after { transform: rotate(180deg); }
       ultimoBackupResumo: mAnt,
       estadoAtualResumo: mAtual,
       dadosAtuais: baseAtual
-    }, null, 2);
+    });
 
     return `${leituraHumana}\n\n--- CAPSULA_IA_INICIO ---\n${capsulaTecnica}\n--- CAPSULA_IA_FIM ---`;
   }
@@ -498,7 +475,6 @@ details[open] summary::after { transform: rotate(180deg); }
     const txs = appData.txs || [];
     const pjAcc = ["caixa"];
     const pfAcc = ["c6", "nubank", "inter", "cash"];
-    
     const currentMonth = new Date().toISOString().slice(0, 7);
 
     let saldoPF = 0, saldoPJ = 0, prolaboreUsado = 0, gastosEvitaveis = 0, fixasPendentes = 0, cartoesTotal = 0;
@@ -506,6 +482,7 @@ details[open] summary::after { transform: rotate(180deg); }
     let listPF = [], listPendentesPF = [], listPJ = [], listPJ_pendentes = [], listInvestimento = [];
 
     txs.forEach(t => {
+      if (t.estornado) return;
       const amt = Number(t.amount);
       const isPJ = pjAcc.includes(t.accountId);
       const isPF = pfAcc.includes(t.accountId);
